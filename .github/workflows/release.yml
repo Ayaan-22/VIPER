@@ -40,11 +40,39 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and push container image
+      - name: Build container image
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          TAG: ${{ steps.meta.outputs.tag }}
         run: |
-          docker build -t "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}" -t "${{ steps.meta.outputs.image }}:latest" .
-          docker push "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}"
-          docker push "${{ steps.meta.outputs.image }}:latest"
+          docker build \
+            --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
+            --tag "${IMAGE}:${TAG}" --tag "${IMAGE}:latest" .
+      - name: Push container image to GHCR
+        shell: bash
+        env:
+          IMAGE: ${{ steps.meta.outputs.image }}
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          push_image() {
+            local image_ref="$1"
+            local delay
+            # GHCR can deny the initial tag push while setting up a new package.
+            for delay in 0 5 15 30 60 120; do
+              if (( delay > 0 )); then
+                printf 'Retrying push of %s in %s seconds\n' "$image_ref" "$delay"
+                sleep "$delay"
+              fi
+              if docker push "$image_ref"; then
+                return 0
+              fi
+            done
+            printf '::error::GHCR push for %s failed after all attempts. For access denials, check Manage Actions access on the package.\n' "$image_ref"
+            return 1
+          }
+
+          push_image "${IMAGE}:${TAG}"
+          push_image "${IMAGE}:latest"
       - name: Build Docker release bundle
         run: python tools/build_release.py --target docker --version "${{ steps.meta.outputs.version }}" --image "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

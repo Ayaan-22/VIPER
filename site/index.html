@@ -3,144 +3,183 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VIPER Vision Download Center</title>
+  <title>Download VIPER Vision</title>
+  <link rel="icon" href="viper.svg">
   <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+  <script defer src="terrain.js"></script>
 </head>
 <body data-github-repo="Ayaan-22/VIPER">
-  <header class="hero">
-    <div class="container">
-      <div class="badge">VIPER Vision • Network Intrusion Detection</div>
-      <h1>Download VIPER</h1>
-      <p class="subtitle">
-        Run real-time packet capture, scan &amp; flood detection, PCAP forensics, and the VIPER Vision dashboard on your own machine.
-      </p>
-      <div class="release-meta">
-        <span id="release-version">VIPER v2.0.0</span>
-        <span class="dot">•</span>
-        <a id="all-releases-link" href="https://github.com/Ayaan-22/VIPER/releases" target="_blank" rel="noopener">All Releases &amp; Checksums</a>
-      </div>
-    </div>
+  <header>
+    <nav class="wrap">
+      <a class="brand" href="./"><span class="mark">V</span><span>VIPER<small>VISION / SECURITY OPERATIONS</small></span></a>
+      <a href="https://github.com/Ayaan-22/VIPER#readme" aria-label="Documentation"><svg aria-hidden="true"><use href="icons.svg#book-open"></use></svg><span>Documentation</span></a>
+      <a href="https://github.com/Ayaan-22/VIPER" aria-label="GitHub"><svg aria-hidden="true"><use href="icons.svg#github"></use></svg><span>GitHub</span><svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
+      <button id="theme" aria-label="Switch to light mode"><svg aria-hidden="true"><use href="icons.svg#sun"></use></svg><svg aria-hidden="true"><use href="icons.svg#moon"></use></svg></button>
+    </nav>
   </header>
-
-  <main class="container">
-    <section class="tabs-section" aria-label="Download options">
-      <div class="tabs" role="tablist">
-        <button class="tab active" role="tab" aria-selected="true" data-target="windows">Windows</button>
-        <button class="tab" role="tab" aria-selected="false" data-target="linux">Linux</button>
-        <button class="tab" role="tab" aria-selected="false" data-target="docker">Docker</button>
-        <button class="tab" role="tab" aria-selected="false" data-target="python">Python CLI</button>
+  <main>
+    <section class="hero">
+      <canvas aria-hidden="true"></canvas>
+      <div class="wrap">
+        <div class="eyebrow"><svg aria-hidden="true"><use href="icons.svg#activity"></use></svg> Network intrusion detection</div>
+        <h1>Download <strong>VIPER</strong></h1>
+        <p>Monitor network traffic, detect threats in real time and investigate packet captures with the VIPER Vision dashboard.</p>
+        <div class="release">
+          <span id="release-version">v2.0.0</span>
+          <a href="https://github.com/Ayaan-22/VIPER/releases">All releases <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
+        </div>
       </div>
-
-      <div class="panel active" id="panel-windows" role="tabpanel">
-        <div class="panel-header">
-          <div>
-            <h2>Windows x64 Standalone Bundle</h2>
-            <p>Includes <code>viper.exe</code>, the VIPER Vision dashboard, and example configuration.</p>
+    </section>
+    <div class="wrap">
+      <section class="packages" aria-label="Download options">
+        <div class="tabs" role="tablist" aria-label="Platform">
+          <button class="tab" role="tab" id="tab-windows" aria-selected="true" aria-controls="panel-windows"><svg aria-hidden="true"><use href="icons.svg#windows"></use></svg>Windows</button>
+          <button class="tab" role="tab" id="tab-linux" aria-selected="false" aria-controls="panel-linux"><svg aria-hidden="true"><use href="icons.svg#linux"></use></svg>Linux</button>
+          <button class="tab" role="tab" id="tab-docker" aria-selected="false" aria-controls="panel-docker"><svg aria-hidden="true"><use href="icons.svg#docker"></use></svg>Docker</button>
+          <button class="tab" role="tab" id="tab-python" aria-selected="false" aria-controls="panel-python"><svg aria-hidden="true"><use href="icons.svg#python"></use></svg>Python CLI</button>
+        </div>
+        <section class="panel" role="tabpanel" id="panel-windows" aria-labelledby="tab-windows">
+          <div class="info">
+            <h2>Windows x64</h2>
+            <p>Standalone sensor, Vision dashboard and sample configuration.</p>
+            <a class="download" id="dl-windows" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper-2.0.0-windows-x86_64.zip">
+              <svg aria-hidden="true"><use href="icons.svg#download"></use></svg> Download ZIP <span>47.3 MB</span>
+            </a>
+            <h3>Requirements</h3>
+            <ul>
+              <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span>Windows 10 or 11 (64-bit)</span></li>
+              <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span><a href="https://npcap.com/">Npcap</a> with WinPcap compatibility</span></li>
+              <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span>Administrator access for live capture</span></li>
+            </ul>
           </div>
-          <a class="btn-primary" id="dl-windows" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper-2.0.0-windows-x86_64.zip">Download .zip</a>
-        </div>
-        <div class="reqs">
-          <strong>Requirements:</strong> Windows 10/11 (x64), <a href="https://npcap.com/" target="_blank" rel="noopener">Npcap</a> (with WinPcap API-compatible mode), and an Administrator terminal for live capture.
-        </div>
-        <pre><code># 1. Extract the zip and copy config\config.example.yaml -> config\config.yaml
-# 2. Validate configuration
+          <div class="setup">
+            <h2><svg aria-hidden="true"><use href="icons.svg#terminal"></use></svg> Quick start</h2>
+            <div class="terminal">
+              <div class="bar">PowerShell<button aria-live="polite"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span>Copy</span></button></div>
+              <pre tabindex="0"><code><span class="comment"># Extract the ZIP and open its folder</span>
+if (!(Test-Path config\config.yaml)) {
+  Copy-Item config\config.example.yaml config\config.yaml
+}
 .\viper.exe --config config\config.yaml --dry-run
 
-# 3. Start NIDS sensor (Administrator terminal)
+<span class="comment"># Run as administrator with your adapter name</span>
 .\viper.exe -i "Ethernet"
 
-# 4. Start the dashboard in a second terminal (or use --dashboard-demo)
+<span class="comment"># Open a second terminal in the same folder</span>
 .\viper.exe --dashboard</code></pre>
-      </div>
-
-      <div class="panel" id="panel-linux" role="tabpanel">
-        <div class="panel-header">
-          <div>
-            <h2>Linux x86_64 Standalone Bundle</h2>
-            <p>Includes the <code>viper</code> binary, templates/static assets, and example configuration.</p>
+            </div>
           </div>
-          <a class="btn-primary" id="dl-linux" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper-2.0.0-linux-x86_64.tar.gz">Download .tar.gz</a>
-        </div>
-        <div class="reqs">
-          <strong>Requirements:</strong> Linux x86_64 with <code>libpcap</code> installed, plus <code>sudo</code> or <code>CAP_NET_RAW</code> for live packet capture.
-        </div>
-        <pre><code># 1. Extract and prepare config
+        </section>
+        <section class="panel" role="tabpanel" id="panel-linux" aria-labelledby="tab-linux" hidden>
+          <div class="info">
+            <h2>Linux x86_64</h2>
+            <p>Standalone sensor, Vision dashboard and sample configuration.</p>
+            <a class="download" id="dl-linux" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper-2.0.0-linux-x86_64.tar.gz">
+              <svg aria-hidden="true"><use href="icons.svg#download"></use></svg> Download TAR.GZ <span>83.8 MB</span>
+            </a>
+            <h3>Requirements</h3>
+            <ul>
+              <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span>64-bit Linux on x86</span></li>
+              <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span>libpcap installed</span></li>
+              <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span>sudo or CAP_NET_RAW for live capture</span></li>
+            </ul>
+          </div>
+          <div class="setup">
+            <h2><svg aria-hidden="true"><use href="icons.svg#terminal"></use></svg> Quick start</h2>
+            <div class="terminal">
+              <div class="bar">Bash<button aria-live="polite"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span>Copy</span></button></div>
+              <pre tabindex="0"><code><span class="comment"># Extract and validate</span>
 tar -xzf viper-*-linux-x86_64.tar.gz
 cd viper-*-linux-x86_64
-cp config/config.example.yaml config/config.yaml
-
-# 2. Validate and start sensor
+cp -n config/config.example.yaml config/config.yaml
 ./viper --config config/config.yaml --dry-run
+
+<span class="comment"># Use your network interface</span>
 sudo ./viper -i eth0
 
-# 3. Start the dashboard
+<span class="comment"># In a second terminal</span>
 ./viper --dashboard</code></pre>
-      </div>
-
-      <div class="panel" id="panel-docker" role="tabpanel">
-        <div class="panel-header">
-          <div>
-            <h2>Docker Compose Release Bundle</h2>
-            <p>Includes a preconfigured <code>docker-compose.yml</code> that pulls the VIPER container image from GHCR.</p>
+            </div>
           </div>
-          <a class="btn-primary" id="dl-docker" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper-2.0.0-docker-bundle.tar.gz">Download Bundle (.tar.gz)</a>
-        </div>
-        <div class="reqs">
-          <strong>Requirements:</strong> Docker Engine + Docker Compose v2 (Linux host recommended for live host-network packet capture).
-        </div>
-        <pre><code># 1. Extract bundle and create config
+        </section>
+        <section class="panel" role="tabpanel" id="panel-docker" aria-labelledby="tab-docker" hidden>
+          <div class="info">
+            <h2>Docker Compose</h2>
+            <p>Compose files and sample configuration. Docker pulls the image from GitHub Container Registry.</p>
+            <a class="download" id="dl-docker" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper-2.0.0-docker-bundle.tar.gz">
+              <svg aria-hidden="true"><use href="icons.svg#download"></use></svg> Download TAR.GZ <span>3.3 KB</span>
+            </a>
+            <h3>Requirements</h3>
+            <ul>
+              <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span>Docker Engine and Compose v2</span></li>
+              <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span>Linux host recommended for live capture</span></li>
+              <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span>OpenSSL for the key command below</span></li>
+            </ul>
+          </div>
+          <div class="setup">
+            <h2><svg aria-hidden="true"><use href="icons.svg#terminal"></use></svg> Quick start</h2>
+            <div class="terminal">
+              <div class="bar">Bash<button aria-live="polite"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span>Copy</span></button></div>
+              <pre tabindex="0"><code><span class="comment"># Extract and configure</span>
 tar -xzf viper-*-docker-bundle.tar.gz
 cd viper-*-docker
-cp config/config.example.yaml config/config.yaml
+cp -n config/config.example.yaml config/config.yaml
+mkdir -p logs captures
 
-# 2. Set dashboard API key and start services
-export VIPER_DASHBOARD_API_KEY="replace-with-a-long-random-secret"
+<span class="comment"># Generate a key and start the services</span>
+export VIPER_DASHBOARD_API_KEY="$(openssl rand -hex 32)"
 docker compose up -d</code></pre>
-      </div>
-
-      <div class="panel" id="panel-python" role="tabpanel">
-        <div class="panel-header">
-          <div>
-            <h2>Python Package (CLI)</h2>
-            <p>Install the <code>viper</code> and <code>viper-dashboard</code> commands into a Python 3.12+ virtual environment.</p>
+            </div>
           </div>
-          <a class="btn-primary" id="dl-wheel" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper_nids-2.0.0-py3-none-any.whl">Download Wheel (.whl)</a>
-        </div>
-        <div class="reqs">
-          <strong>Requirements:</strong> Python 3.12 or 3.13, plus Npcap (Windows) or <code>libpcap</code> (Linux/macOS).
-        </div>
-        <pre><code>python -m venv .venv
-# Activate .venv, then install the downloaded wheel:
+        </section>
+        <section class="panel" role="tabpanel" id="panel-python" aria-labelledby="tab-python" hidden>
+          <div class="info">
+            <h2>Python CLI</h2>
+            <p>Install the viper and viper-dashboard commands in a virtual environment.</p>
+            <a class="download" id="dl-wheel" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper_nids-2.0.0-py3-none-any.whl">
+              <svg aria-hidden="true"><use href="icons.svg#download"></use></svg> Download wheel <span>99.7 KB</span>
+            </a>
+            <h3>Requirements</h3>
+            <ul>
+              <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span>Python 3.12 or 3.13</span></li>
+              <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span>Npcap on Windows for live capture</span></li>
+              <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span>libpcap on Linux or macOS for live capture</span></li>
+            </ul>
+          </div>
+          <div class="setup">
+            <h2><svg aria-hidden="true"><use href="icons.svg#terminal"></use></svg> Quick start</h2>
+            <div class="terminal">
+              <div class="bar">Terminal<button aria-live="polite"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span>Copy</span></button></div>
+              <pre tabindex="0"><code><span class="comment"># Create a virtual environment</span>
+python -m venv .venv
+
+<span class="comment"># Activate it before installing the wheel</span>
 python -m pip install <span id="wheel-filename">viper_nids-2.0.0-py3-none-any.whl</span>
 
-viper --config config.yaml --dry-run
+<span class="comment"># Preview the dashboard with demo data</span>
 viper-dashboard --demo</code></pre>
-      </div>
-    </section>
+            </div>
+          </div>
+        </section>
+      </section>
+      <details>
+        <summary><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg> Verify your download <span>SHA-256</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></summary>
+        <div class="verify">
+          <p>Save <a id="dl-checksums" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a> beside your download. Compare the hash for your file with its entry before running it.</p>
+          <pre><code><span class="comment"># Windows PowerShell</span>
+Get-FileHash .\viper* -Algorithm SHA256
 
-    <section class="grid">
-      <article class="card">
-        <h3>Verify Downloads</h3>
-        <p>Download the matching <a id="dl-checksums" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a> to verify your package before running it.</p>
-        <pre><code># Linux / macOS
+<span class="comment"># Linux</span>
 sha256sum -c SHA256SUMS.txt --ignore-missing
 
-# Windows PowerShell
-Get-FileHash .\viper-*.zip -Algorithm SHA256</code></pre>
-      </article>
-      <article class="card">
-        <h3>Authorized Use Only</h3>
-        <p>
-          VIPER is a defensive network monitoring tool. Only capture and analyze traffic on networks you own or where you have explicit written authorization.
-        </p>
-      </article>
-    </section>
+<span class="comment"># macOS</span>
+shasum -a 256 viper*</code></pre>
+        </div>
+      </details>
+      <noscript><a href="https://github.com/Ayaan-22/VIPER/releases">All platform downloads on GitHub</a></noscript>
+    </div>
   </main>
-
-  <footer class="container footer">
-    <span>VIPER Vision • Open-Source NIDS</span>
-  </footer>
-
-  <script src="app.js"></script>
+  <footer class="wrap">Only monitor networks you own or have explicit written permission to analyze.</footer>
 </body>
 </html>

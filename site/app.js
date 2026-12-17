@@ -1,26 +1,68 @@
 (function () {
-  const tabs = document.querySelectorAll(".tab");
-  const panels = document.querySelectorAll(".panel");
-
-  function activateTab(target) {
-    tabs.forEach((tab) => {
-      const isActive = tab.dataset.target === target;
-      tab.classList.toggle("active", isActive);
-      tab.setAttribute("aria-selected", String(isActive));
-    });
-    panels.forEach((panel) => {
-      panel.classList.toggle("active", panel.id === `panel-${target}`);
-    });
+  const theme = document.getElementById("theme");
+  function setTheme(value) {
+    document.documentElement.dataset.theme = value;
+    theme.setAttribute("aria-label", "Switch to " + (value === "light" ? "dark" : "light") + " mode");
   }
+  try {
+    setTheme(localStorage.getItem("viper-download-theme") || "dark");
+  } catch {
+    setTheme("dark");
+  }
+  theme.onclick = () => {
+    const value = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    setTheme(value);
+    try {
+      localStorage.setItem("viper-download-theme", value);
+    } catch {
+      // Private browsing may restrict storage.
+    }
+  };
 
-  tabs.forEach((tab) => {
-    tab.addEventListener("click", () => activateTab(tab.dataset.target));
+  const tabs = [...document.querySelectorAll(".tab")];
+  function activate(tab) {
+    for (const item of tabs) {
+      const selected = item === tab;
+      item.setAttribute("aria-selected", selected);
+      item.tabIndex = selected ? 0 : -1;
+      document.getElementById(item.getAttribute("aria-controls")).hidden = !selected;
+    }
+  }
+  tabs.forEach((tab, index) => {
+    tab.onclick = () => activate(tab);
+    tab.onkeydown = (event) => {
+      const targets = {
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        ArrowRight: (index + 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1,
+      };
+      const target = tabs[targets[event.key]];
+      if (target) {
+        event.preventDefault();
+        activate(target);
+        target.focus();
+      }
+    };
   });
+  const desktopLinux = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
+  activate(document.getElementById(desktopLinux ? "tab-linux" : "tab-windows"));
 
-  // Auto-select tab based on visitor OS.
-  const ua = navigator.userAgent.toLowerCase();
-  if (ua.includes("linux")) {
-    activateTab("linux");
+  for (const button of document.querySelectorAll(".bar button")) {
+    const code = button.closest(".terminal").querySelector("code");
+    const label = button.querySelector("span");
+    let timer;
+    button.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        label.textContent = "Copied";
+      } catch {
+        window.getSelection().selectAllChildren(code);
+        label.textContent = "Selected for copying";
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => { label.textContent = "Copy"; }, 2200);
+    };
   }
 
   const repo = document.body.dataset.githubRepo;
@@ -47,12 +89,19 @@
         return;
       }
       for (const { id, asset } of downloads) {
-        document.getElementById(id).href = asset.browser_download_url;
+        const link = document.getElementById(id);
+        link.href = asset.browser_download_url;
+        const size = link.querySelector("span");
+        if (size) {
+          size.textContent = asset.size >= 1e6
+            ? (asset.size / 1e6).toFixed(1) + " MB"
+            : (asset.size / 1e3).toFixed(1) + " KB";
+        }
         if (id === "dl-wheel") {
           document.getElementById("wheel-filename").textContent = asset.name;
         }
       }
-      document.getElementById("release-version").textContent = `VIPER ${release.tag_name}`;
+      document.getElementById("release-version").textContent = `${release.tag_name}`;
     })
     .catch(() => {
       // Keep default release fallback links on network/rate-limit errors.

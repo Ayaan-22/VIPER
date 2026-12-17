@@ -1,4 +1,11 @@
 (function () {
+  const verification = document.getElementById("verify");
+  function openVerification() {
+    verification.open = true;
+  }
+  document.querySelector('footer a[href="#verify"]').onclick = openVerification;
+  if (location.hash === "#verify") openVerification();
+
   const theme = document.getElementById("theme");
   function previewPath(choice) {
     const suffix = document.documentElement.dataset.theme === "light" ? "" : "-dark";

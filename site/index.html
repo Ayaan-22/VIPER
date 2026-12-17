@@ -10,9 +10,9 @@
   <script defer src="terrain.js"></script>
   <script defer src="explore.js"></script>
 </head>
-<body data-github-repo="Ayaan-22/VIPER">
+<body id="top" data-github-repo="Ayaan-22/VIPER">
   <header>
-    <nav class="wrap">
+    <nav class="wrap" aria-label="Main">
       <a class="brand" href="./"><span class="mark">V</span><span>VIPER<small>VISION / SECURITY OPERATIONS</small></span></a>
       <a class="jump" href="#downloads">Downloads</a>
       <a class="jump" href="#vision">Dashboard</a>
@@ -195,7 +195,7 @@ viper-dashboard --demo</code></pre>
           </div>
         </section>
       </section>
-      <details>
+      <details id="verify">
         <summary><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg> Verify your download <span>SHA-256</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></summary>
         <div class="verify">
           <p>Save <a id="dl-checksums" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a> beside your download. Compare the hash for your file with its entry before running it.</p>
@@ -362,6 +362,45 @@ shasum -a 256 viper*</code></pre>
       <img alt="">
     </dialog>
   </main>
-  <footer class="wrap">Only monitor networks you own or have explicit written permission to analyze.</footer>
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid" role="navigation" aria-label="Footer">
+        <div class="identity">
+          <a class="brand" href="#top"><span class="mark">V</span><span>VIPER<small>VISION / SECURITY OPERATIONS</small></span></a>
+          <p>Local network intrusion detection, traffic analysis and packet investigation.</p>
+          <a class="repo" href="https://github.com/Ayaan-22/VIPER"><svg aria-hidden="true"><use href="icons.svg#github"></use></svg> View on GitHub <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
+        </div>
+        <div class="link-group">
+          <h3>Explore</h3>
+          <a href="#top">Overview</a>
+          <a href="#downloads">Downloads</a>
+          <a href="#vision">Dashboard</a>
+          <a href="#how">How VIPER works</a>
+          <a href="#architecture">Detection architecture</a>
+          <a href="#features">Features</a>
+          <a href="#faq">FAQs</a>
+        </div>
+        <div class="link-group">
+          <h3>Documentation</h3>
+          <a href="https://github.com/Ayaan-22/VIPER#readme">Getting started</a>
+          <a href="https://github.com/Ayaan-22/VIPER/blob/main/docs/DASHBOARD.md">Dashboard guide</a>
+          <a href="https://github.com/Ayaan-22/VIPER/blob/main/docs/OPERATIONS.md">Operations guide</a>
+          <a href="https://github.com/Ayaan-22/VIPER/blob/main/docs/API.md">API reference</a>
+          <a href="https://github.com/Ayaan-22/VIPER/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a>
+        </div>
+        <div class="link-group">
+          <h3>Project</h3>
+          <a href="https://github.com/Ayaan-22/VIPER/releases/latest">Latest release <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
+          <a href="https://github.com/Ayaan-22/VIPER/releases">All releases</a>
+          <a href="#verify">Verify downloads</a>
+          <a href="https://github.com/Ayaan-22/VIPER/issues">GitHub issues <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
+        </div>
+      </div>
+      <div class="footer-base">
+        <p><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg> Only monitor networks you own or have explicit written permission to analyze.</p>
+        <a href="#top">Back to top <svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></a>
+      </div>
+    </div>
+  </footer>
 </body>
 </html>

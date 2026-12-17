@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="app.js"></script>
   <script defer src="terrain.js"></script>
+  <script defer src="explore.js"></script>
 </head>
 <body data-github-repo="Ayaan-22/VIPER">
   <header>
@@ -17,6 +18,15 @@
       <a class="jump" href="#vision">Dashboard</a>
       <a href="https://github.com/Ayaan-22/VIPER#readme" aria-label="Documentation"><svg aria-hidden="true"><use href="icons.svg#book-open"></use></svg><span>Documentation</span></a>
       <a href="https://github.com/Ayaan-22/VIPER" aria-label="GitHub"><svg aria-hidden="true"><use href="icons.svg#github"></use></svg><span>GitHub</span><svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
+      <button id="explore" aria-expanded="false" aria-controls="sections" aria-label="Explore sections"><svg aria-hidden="true"><use href="icons.svg#menu"></use></svg><span>Explore</span></button>
+      <div id="sections" hidden>
+        <a href="#downloads">Downloads</a>
+        <a href="#vision">Dashboard</a>
+        <a href="#how">How VIPER works</a>
+        <a href="#architecture">Detection architecture</a>
+        <a href="#features">Features</a>
+        <a href="#faq">FAQs</a>
+      </div>
       <button id="theme" aria-label="Switch to light mode"><svg aria-hidden="true"><use href="icons.svg#sun"></use></svg><svg aria-hidden="true"><use href="icons.svg#moon"></use></svg></button>
     </nav>
   </header>
@@ -223,6 +233,128 @@ shasum -a 256 viper*</code></pre>
           <img src="overview-dark.jpg" loading="lazy" width="1440" height="940" alt="Network overview with simulated traffic">
           <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg>
         </button>
+      </div>
+    </section>
+    <section class="wrap learn" id="how">
+      <div class="eyebrow">Sample investigation</div>
+      <h2>How VIPER works</h2>
+      <div class="journey" aria-live="polite">
+        <div class="stages" role="group" aria-label="Follow a port scan alert">
+          <button aria-pressed="true" aria-controls="stage-0"><svg aria-hidden="true"><use href="icons.svg#radio"></use></svg>Capture</button>
+          <button aria-pressed="false" aria-controls="stage-1"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg>Process</button>
+          <button aria-pressed="false" aria-controls="stage-2"><svg aria-hidden="true"><use href="icons.svg#activity"></use></svg>Detect</button>
+          <button aria-pressed="false" aria-controls="stage-3"><svg aria-hidden="true"><use href="icons.svg#inbox"></use></svg>Investigate</button>
+        </div>
+        <div class="stage" id="stage-0">
+          <h3>Listen on one interface</h3>
+          <p>Scapy receives packets visible to the network adapter you select. A capture filter can narrow the traffic. With PCAP recording enabled, VIPER also saves a copy for later review.</p>
+          <code>TCP SYN · 192.0.2.8 → 192.0.2.40</code>
+        </div>
+        <div class="stage" id="stage-1" hidden>
+          <h3>Group related packets</h3>
+          <p>A bounded queue feeds the packet processor. For a multi-port scan, VIPER groups eligible TCP SYN packets by source and destination and counts distinct destination ports in a sliding window.</p>
+          <code>14 distinct ports · 10-second window</code>
+        </div>
+        <div class="stage" id="stage-2" hidden>
+          <h3>Recognize a scan pattern</h3>
+          <p>The next SYN reaches a fifteenth distinct port on the same host within ten seconds. That meets the example configuration’s scan threshold. VIPER limits repeat alerts for the same pattern.</p>
+          <code>15 distinct ports · HIGH severity</code>
+        </div>
+        <div class="stage" id="stage-3" hidden>
+          <h3>Follow the alert into Vision</h3>
+          <p>The dashboard indexes the sensor log in SQLite. Open the alert inbox to inspect the source, target and timing, then compare the event with a saved packet capture if one is available.</p>
+          <code>Alert inbox → Scan activity → Packet captures</code>
+        </div>
+        <button id="next-stage">Next step <svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+      </div>
+    </section>
+    <section class="wrap learn" id="architecture">
+      <div class="eyebrow">Interactive rule examples</div>
+      <h2>Detection architecture</h2>
+      <p>VIPER checks traffic against several detection rules. Pick a rule and move the slider to test the example settings with simulated data.</p>
+      <div class="lab">
+        <div class="rules" role="group" aria-label="Detector">
+          <button aria-pressed="true">Port scan</button>
+          <button aria-pressed="false">Packet flood</button>
+          <button aria-pressed="false">Repeated attempts</button>
+          <button aria-pressed="false">Statistical anomaly</button>
+        </div>
+        <div class="experiment">
+          <div class="meter-top"><label for="sample">Distinct ports</label><span id="severity" role="status"></span></div>
+          <div class="meter-value"><b id="count"></b><span id="units"></span></div>
+          <div class="meter" aria-hidden="true"><div></div></div>
+          <input id="sample" type="range" min="0" max="30" value="12">
+          <div class="scale"><span>0</span><span id="boundary"></span><span id="maximum"></span></div>
+          <p id="explanation"></p>
+        </div>
+      </div>
+      <a class="source" href="https://github.com/Ayaan-22/VIPER/blob/main/config/config.example.yaml">View example configuration <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
+    </section>
+    <section class="wrap learn" id="features">
+      <div class="eyebrow">Monitoring and investigation</div>
+      <h2>VIPER features</h2>
+      <div class="feature-grid">
+          <div class="disclosure">
+            <button aria-expanded="false"><svg aria-hidden="true"><use href="icons.svg#chart-no-axes-combined"></use></svg><span>Traffic and sensor health<small>Track packet rates and check for processing loss.</small></span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" inert><div><p>Compare packet counts with queue drops and sensor health before interpreting a quiet period. A gap in capture can leave traffic unseen.</p></div></div>
+          </div>
+          <div class="disclosure">
+            <button aria-expanded="false"><svg aria-hidden="true"><use href="icons.svg#inbox"></use></svg><span>Alert investigation<small>Review severity, endpoints and event timing.</small></span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" inert><div><p>Use the inbox to choose a detection, open its evidence drawer, then follow nearby events on the timeline to see what else happened.</p></div></div>
+          </div>
+          <div class="disclosure">
+            <button aria-expanded="false"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg><span>Protocol analytics<small>Compare traffic volume with alert counts.</small></span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" inert><div><p>Switch between packet counters and alert distributions. A protocol can account for most packets while producing very few alerts.</p></div></div>
+          </div>
+          <div class="disclosure">
+            <button aria-expanded="false"><svg aria-hidden="true"><use href="icons.svg#database"></use></svg><span>Packet captures<small>Keep rotating PCAP files for later inspection.</small></span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" inert><div><p>The example configuration rotates captures at 50 MB and keeps up to ten files. Download a relevant capture from Vision before it rotates out.</p></div></div>
+          </div>
+          <div class="disclosure">
+            <button aria-expanded="false"><svg aria-hidden="true"><use href="icons.svg#bell"></use></svg><span>Alert delivery<small>Route alerts to the console, email or a webhook.</small></span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" inert><div><p>The example configuration enables console alerts. You can enable email and webhooks separately and set a minimum severity for each channel.</p></div></div>
+          </div>
+          <div class="disclosure">
+            <button aria-expanded="false"><svg aria-hidden="true"><use href="icons.svg#file-chart-column"></use></svg><span>Reports<small>Review activity beyond the live dashboard.</small></span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" inert><div><p>Generate an HTML report from the dashboard or schedule reports in the sensor configuration. The example interval is five minutes.</p></div></div>
+          </div>
+      </div>
+    </section>
+    <section class="wrap learn faq" id="faq">
+      <div>
+        <div class="eyebrow">Setup and operation</div>
+        <h2>Frequently asked questions</h2>
+        <a class="source" href="https://github.com/Ayaan-22/VIPER/blob/main/docs/OPERATIONS.md">Operations guide <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
+      </div>
+      <div>
+          <div class="disclosure">
+            <button aria-expanded="false"><span>Can I try VIPER without capturing traffic?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" inert><div><p>Yes. From the extracted bundle, run <code>.\viper.exe --dashboard-demo</code> on Windows or <code>./viper --dashboard-demo</code> on Linux. For the Python package, run <code>viper-dashboard --demo</code>. Open the local address printed in the terminal to explore simulated traffic.</p></div></div>
+          </div>
+          <div class="disclosure">
+            <button aria-expanded="false"><span>Which download should I choose?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" inert><div><p>Choose the standalone ZIP for Windows x64 or the Linux archive for x86_64. Choose Docker for a Compose deployment, or the Python wheel for a virtual environment. <a href="#downloads">Compare requirements</a>.</p></div></div>
+          </div>
+          <div class="disclosure">
+            <button aria-expanded="false"><span>Will VIPER block suspicious connections?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" inert><div><p>VIPER monitors traffic and raises alerts. You decide what action to take through your firewall or other network controls.</p></div></div>
+          </div>
+          <div class="disclosure">
+            <button aria-expanded="false"><span>Why is my live dashboard quiet?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" inert><div><p>Start the sensor and dashboard in separate terminals using the same configuration and log location. Check the selected interface, capture permissions and packet counters. A sensor sees the traffic available to its interface, which may cover only one host.</p></div></div>
+          </div>
+          <div class="disclosure">
+            <button aria-expanded="false"><span>Do repeated connections mean a password was guessed?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" inert><div><p>The sensor counts distinct connection attempts to monitored services. Check the destination’s authentication logs to see whether a login succeeded or failed.</p></div></div>
+          </div>
+          <div class="disclosure">
+            <button aria-expanded="false"><span>Where does VIPER store data?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" inert><div><p>The example configuration writes the sensor log to <code>logs/nids.log</code>, packet captures to <code>captures/</code> and reports to <code>reports/</code>. Vision maintains a local SQLite index. Enabling email or webhook delivery sends alerts to the destinations you configure.</p></div></div>
+          </div>
+          <div class="disclosure">
+            <button aria-expanded="false"><span>How do I adjust detection sensitivity?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" inert><div><p>Edit the thresholds and time windows in <code>config/config.yaml</code>. Validate the file with the dry-run command in the <a href="#downloads">quick start</a>, then restart the sensor. The <a href="#architecture">rule examples</a> show how the defaults behave.</p></div></div>
+          </div>
       </div>
     </section>
     <dialog aria-label="Expanded dashboard preview">

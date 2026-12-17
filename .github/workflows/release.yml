@@ -1,0 +1,125 @@
+name: Release VIPER
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version tag (e.g. v2.0.0)"
+        required: true
+        default: "v2.0.0"
+
+permissions:
+  contents: read
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Resolve version
+        id: meta
+        shell: bash
+        run: |
+          TAG="${{ github.event.inputs.version || github.ref_name }}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          REPO_LOWER=$(echo "${{ github.repository }}" | tr '[:upper:]' '[:lower:]')
+          echo "image=ghcr.io/${REPO_LOWER}" >> "$GITHUB_OUTPUT"
+      - name: Log in to GHCR
+        uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push container image
+        run: |
+          docker build -t "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}" -t "${{ steps.meta.outputs.image }}:latest" .
+          docker push "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}"
+          docker push "${{ steps.meta.outputs.image }}:latest"
+      - name: Build Docker release bundle
+        run: python tools/build_release.py --target docker --version "${{ steps.meta.outputs.version }}" --image "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449a92b488c9f5a76b231 # v4
+        with:
+          name: release-docker
+          path: |
+            dist/release/*.zip
+            dist/release/*.tar.gz
+
+  binaries:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Resolve version
+        id: meta
+        shell: bash
+        run: |
+          TAG="${{ github.event.inputs.version || github.ref_name }}"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+      - name: Create isolated build environment
+        run: |
+          python -m venv .venv
+          python -c "import os; from pathlib import Path; scripts = Path('.venv').resolve() / ('Scripts' if os.name == 'nt' else 'bin'); open(os.environ['GITHUB_PATH'], 'a', encoding='utf-8').write(str(scripts) + '\n')"
+      - run: python -m pip install --require-hashes -r requirements-runtime.lock
+      - run: python -m pip install pyinstaller
+      - name: Build standalone binary bundle
+        run: python tools/build_release.py --target binary --version "${{ steps.meta.outputs.version }}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449a92b488c9f5a76b231 # v4
+        with:
+          name: release-binary-${{ matrix.os }}
+          path: |
+            dist/release/*.zip
+            dist/release/*.tar.gz
+
+  python-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build
+      - run: python -m build --outdir dist/release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449a92b488c9f5a76b231 # v4
+        with:
+          name: release-python
+          path: |
+            dist/release/*.whl
+            dist/release/*.tar.gz
+
+  release:
+    needs: [docker, binaries, python-package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          path: dist/release
+          merge-multiple: true
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd dist/release
+          sha256sum * > SHA256SUMS.txt
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.event.inputs.version || github.ref_name }}"
+          gh release create "$TAG" dist/release/* --title "VIPER $TAG" --generate-notes

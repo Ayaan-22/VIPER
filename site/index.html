@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VIPER Vision — Download Center</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-github-repo="OWNER/VIPER">
+  <header class="hero">
+    <div class="container">
+      <div class="badge">VIPER Vision • Network Intrusion Detection</div>
+      <h1>Download VIPER</h1>
+      <p class="subtitle">
+        Real-time packet capture, scan &amp; flood detection, PCAP forensics, and the VIPER Vision web dashboard—packaged to run on your own machine.
+      </p>
+      <div class="release-meta">
+        <span id="release-version">Latest release: v2.0.0</span>
+        <span class="dot">•</span>
+        <a id="all-releases-link" href="https://github.com/Ayaan-22/VIPER/releases" target="_blank" rel="noopener">All Releases &amp; Checksums</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="tabs-section" aria-label="Download options">
+      <div class="tabs" role="tablist">
+        <button class="tab active" role="tab" aria-selected="true" data-target="windows">Windows</button>
+        <button class="tab" role="tab" aria-selected="false" data-target="linux">Linux</button>
+        <button class="tab" role="tab" aria-selected="false" data-target="docker">Docker</button>
+        <button class="tab" role="tab" aria-selected="false" data-target="python">Python CLI</button>
+      </div>
+
+      <div class="panel active" id="panel-windows" role="tabpanel">
+        <div class="panel-header">
+          <div>
+            <h2>Windows x64 Standalone Bundle</h2>
+            <p>Includes <code>viper.exe</code>, the VIPER Vision dashboard, and example configuration.</p>
+          </div>
+          <a class="btn-primary" id="dl-windows" href="https://github.com/Ayaan-22/VIPER/releases/latest">Download .zip</a>
+        </div>
+        <div class="reqs">
+          <strong>Requirements:</strong> Windows 10/11 (x64), <a href="https://npcap.com/" target="_blank" rel="noopener">Npcap</a> (with WinPcap API-compatible mode), and an Administrator terminal for live capture.
+        </div>
+        <pre><code># 1. Extract the zip and copy config\config.example.yaml -> config\config.yaml
+# 2. Validate configuration
+.\viper.exe --config config\config.yaml --dry-run
+
+# 3. Start NIDS sensor (Administrator terminal)
+.\viper.exe -i "Ethernet"
+
+# 4. Start the dashboard in a second terminal (or use --dashboard-demo)
+.\viper.exe --dashboard</code></pre>
+      </div>
+
+      <div class="panel" id="panel-linux" role="tabpanel">
+        <div class="panel-header">
+          <div>
+            <h2>Linux x86_64 Standalone Bundle</h2>
+            <p>Includes the <code>viper</code> binary, templates/static assets, and example configuration.</p>
+          </div>
+          <a class="btn-primary" id="dl-linux" href="https://github.com/Ayaan-22/VIPER/releases/latest">Download .tar.gz</a>
+        </div>
+        <div class="reqs">
+          <strong>Requirements:</strong> Linux x86_64 with <code>libpcap</code> installed, plus <code>sudo</code> or <code>CAP_NET_RAW</code> for live packet capture.
+        </div>
+        <pre><code># 1. Extract and prepare config
+tar -xzf viper-*-linux-x86_64.tar.gz
+cd viper-*-linux-x86_64
+cp config/config.example.yaml config/config.yaml
+
+# 2. Validate and start sensor
+./viper --config config/config.yaml --dry-run
+sudo ./viper -i eth0
+
+# 3. Start the dashboard
+./viper --dashboard</code></pre>
+      </div>
+
+      <div class="panel" id="panel-docker" role="tabpanel">
+        <div class="panel-header">
+          <div>
+            <h2>Docker Compose Release Bundle</h2>
+            <p>Pre-configured <code>docker-compose.yml</code> pulling the signed GHCR container image.</p>
+          </div>
+          <a class="btn-primary" id="dl-docker" href="https://github.com/Ayaan-22/VIPER/releases/latest">Download Bundle (.tar.gz)</a>
+        </div>
+        <div class="reqs">
+          <strong>Requirements:</strong> Docker Engine + Docker Compose v2 (Linux host recommended for live host-network packet capture).
+        </div>
+        <pre><code># 1. Extract bundle and create config
+tar -xzf viper-*-docker-bundle.tar.gz
+cd viper-*-docker
+cp config/config.example.yaml config/config.yaml
+
+# 2. Set dashboard API key and start services
+export VIPER_DASHBOARD_API_KEY="replace-with-a-long-random-secret"
+docker compose up -d</code></pre>
+      </div>
+
+      <div class="panel" id="panel-python" role="tabpanel">
+        <div class="panel-header">
+          <div>
+            <h2>Python Package (CLI)</h2>
+            <p>Install the <code>viper</code> and <code>viper-dashboard</code> commands into a Python 3.12+ virtual environment.</p>
+          </div>
+          <a class="btn-primary" id="dl-wheel" href="https://github.com/Ayaan-22/VIPER/releases/latest">Download Wheel (.whl)</a>
+        </div>
+        <div class="reqs">
+          <strong>Requirements:</strong> Python 3.12 or 3.13, plus Npcap (Windows) or <code>libpcap</code> (Linux/macOS).
+        </div>
+        <pre><code>python -m venv .venv
+# Activate .venv, then install the wheel or from source:
+pip install viper_nids-2.0.0-py3-none-any.whl
+
+viper --config config.yaml --dry-run
+viper-dashboard --demo</code></pre>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h3>Verify Downloads</h3>
+        <p>Every release publishes <code>SHA256SUMS.txt</code>. Verify integrity before running:</p>
+        <pre><code># Linux / macOS
+sha256sum -c SHA256SUMS.txt --ignore-missing
+
+# Windows PowerShell
+Get-FileHash .\viper-*.zip -Algorithm SHA256</code></pre>
+      </article>
+      <article class="card">
+        <h3>Authorized Use Only</h3>
+        <p>
+          VIPER is a defensive network monitoring tool. Only capture and analyze traffic on networks you own or where you have explicit written authorization.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <span>VIPER Vision • Open-Source NIDS</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

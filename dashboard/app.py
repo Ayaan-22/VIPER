@@ -45,7 +45,13 @@ def create_app(*, log_path="logs/nids.log", demo=False, captures_dir="captures",
                reports_dir="reports", interface="log replay", api_key=None,
                auth_username="viper", dashboard_options=None, analytics_options=None,
                database_path=None, report_retention=None, settings_path=None):
-    app = Flask(__name__, template_folder="templates", static_folder="static")
+    template_dir = "templates"
+    static_dir = "static"
+    if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+        bundle_dash = Path(sys._MEIPASS) / "dashboard"
+        template_dir = str(bundle_dash / "templates")
+        static_dir = str(bundle_dash / "static")
+    app = Flask(__name__, template_folder=template_dir, static_folder=static_dir)
     if demo and str(reports_dir) == "reports":
         reports_dir = "reports/demo"
     key = api_key or os.getenv("VIPER_DASHBOARD_API_KEY", "")

@@ -35,15 +35,37 @@
     }
   };
 
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const packages = document.querySelector(".packages");
+  const digest = document.querySelector(".digest");
   const tabs = [...document.querySelectorAll(".tab")];
   const primary = document.getElementById("primary");
   function updateDownload() {
     const panel = document.querySelector(".panel:not([hidden])");
-    primary.href = panel.querySelector(".download").href;
+    const link = panel.querySelector(".download");
+    const hash = link.dataset.sha256;
+    if (digest.querySelector("code").textContent !== hash) {
+      digest.querySelector("textarea")?.remove();
+      digest.querySelector("button span").textContent = "Copy hash";
+      digest.querySelector("use").setAttribute("href", "icons.svg#copy");
+    }
+    digest.hidden = !/^[a-f0-9]{64}$/i.test(hash);
+    digest.querySelector(".bar > span").textContent = panel.querySelector(".filename code").textContent;
+    digest.querySelector("code").textContent = hash;
+    primary.href = link.href;
     primary.querySelector("b").textContent = "Download " + panel.querySelector("h2").textContent;
   }
+  let selectedIndex;
+  let resize;
   function activate(tab) {
-    tab.parentElement.style.setProperty("--index", tabs.indexOf(tab));
+    const index = tabs.indexOf(tab);
+    if (index === selectedIndex) return;
+    const animate = selectedIndex !== undefined && !reduced.matches;
+    const height = packages.getBoundingClientRect().height;
+    resize?.cancel();
+    packages.style.setProperty("--direction", index < selectedIndex ? -1 : 1);
+    packages.style.setProperty("--index", index);
+    selectedIndex = index;
     for (const item of tabs) {
       const selected = item === tab;
       item.setAttribute("aria-selected", selected);
@@ -51,6 +73,13 @@
       document.getElementById(item.getAttribute("aria-controls")).hidden = !selected;
     }
     updateDownload();
+    if (animate) {
+      const target = packages.getBoundingClientRect().height;
+      resize = packages.animate([{ height: height + "px" }, { height: target + "px" }], {
+        duration: 380,
+        easing: "cubic-bezier(.22,.8,.25,1)",
+      });
+    }
   }
   tabs.forEach((tab, index) => {
     tab.onclick = () => activate(tab);
@@ -72,27 +101,56 @@
   const desktopLinux = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
   activate(document.getElementById(desktopLinux ? "tab-linux" : "tab-windows"));
 
-  for (const button of document.querySelectorAll(".bar button")) {
-    const code = button.closest(".terminal").querySelector("code");
+  function bindCopy(button, getText) {
     const label = button.querySelector("span");
+    const initial = label.textContent;
+    const icon = button.querySelector("use");
     let timer;
     button.onclick = async () => {
+      const text = getText();
+      const container = button.closest(".terminal, .digest");
+      container.querySelector("textarea")?.remove();
       try {
-        await navigator.clipboard.writeText(code.textContent);
+        await navigator.clipboard.writeText(text);
+        icon.setAttribute("href", "icons.svg#check");
         label.textContent = "Copied";
       } catch {
-        window.getSelection().selectAllChildren(code);
-        label.textContent = "Selected for copying";
+        // Preserve line breaks when the browser blocks clipboard access.
+        const field = document.createElement("textarea");
+        field.value = text;
+        field.readOnly = true;
+        field.rows = Math.min(6, text.split("\n").length + 1);
+        field.setAttribute("aria-label", "Selected text for manual copying");
+        button.parentElement.after(field);
+        field.focus();
+        field.select();
+        field.onblur = () => field.remove();
+        return;
       }
       clearTimeout(timer);
-      timer = setTimeout(() => { label.textContent = "Copy"; }, 2200);
+      timer = setTimeout(() => {
+        label.textContent = initial;
+        icon.setAttribute("href", "icons.svg#copy");
+      }, 1800);
     };
   }
+  for (const terminal of document.querySelectorAll(".terminal")) {
+    const steps = [...terminal.querySelectorAll(".steps li")];
+    for (const [i, step] of steps.entries()) {
+      const button = step.querySelector("button");
+      button.setAttribute("aria-label", "Copy commands for step " + (i + 1));
+      bindCopy(button, () => step.querySelector("code").textContent);
+    }
+    bindCopy(terminal.querySelector(".copy-all"), () => steps.map(step => {
+      const title = step.querySelector(".step-title").firstChild.textContent;
+      return "# " + title + "\n" + step.querySelector("code").textContent;
+    }).join("\n\n"));
+  }
+  bindCopy(digest.querySelector("button"), () => digest.querySelector("code").textContent);
 
   const screen = document.querySelector(".screen");
   const dialog = document.querySelector("dialog");
   const views = document.querySelectorAll(".views button");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   for (const choice of views) {
     choice.onclick = () => {
       if (choice.getAttribute("aria-pressed") === "true") return;
@@ -145,6 +203,8 @@
         link.href = asset.browser_download_url;
         const size = link.querySelector("span");
         if (size) {
+          link.dataset.sha256 = asset.digest?.match(/^sha256:([a-f0-9]{64})$/i)?.[1] || "";
+          link.closest(".info").querySelector(".filename code").textContent = asset.name;
           size.textContent = asset.size >= 1e6
             ? (asset.size / 1e6).toFixed(1) + " MB"
             : (asset.size / 1e3).toFixed(1) + " KB";

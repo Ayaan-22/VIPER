@@ -121,15 +121,82 @@ p, li, footer { color: var(--muted) }
   overflow: hidden;
   box-shadow: 0 12px 40px #0000000d;
 }
-.tabs { display: grid; grid-template-columns: repeat(4,1fr); border-bottom: 1px solid var(--line) }
-.tab { justify-content: center; height: 68px; color: var(--muted); font-weight: 600; font-size: 16px; gap: 12px }
-.tab svg { width: 23px; height: 23px }
-.tab:hover { background: var(--alt); color: var(--text) }
-.tab[aria-selected=true] { background: var(--tint); color: var(--accent) }
-.panel:not([hidden]) { display: grid; grid-template-columns: 41% 59%; animation: appear .25s ease-out }
+.packages { --slide: cubic-bezier(.22,.8,.25,1) }
+.tabs {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  margin: 9px;
+  background: var(--bg);
+  border-radius: 11px;
+}
+.tabs::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 auto 0 0;
+  width: 25%;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb,var(--accent) 52%,transparent);
+  border-radius: inherit;
+  background: linear-gradient(120deg,color-mix(in srgb,var(--accent) 19%,transparent),var(--tint));
+  box-shadow: inset 0 1px 1px #ffffff0c;
+  transform: translateX(calc(100% * var(--index,0)));
+  transition: transform .42s var(--slide);
+}
+.tab {
+  justify-content: center;
+  height: 82px;
+  border-radius: inherit;
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.3;
+  gap: 14px;
+  text-align: left;
+}
+.tab small { font: 400 12px/1.5 var(--mono); letter-spacing: normal; margin-top: 3px }
+.tab svg { width: 28px; height: 28px }
+.tab:hover { background: color-mix(in srgb,var(--alt) 45%,transparent); color: var(--text) }
+.tab[aria-selected=true] { color: var(--accent); background: transparent }
+.panel:not([hidden]) { display: grid; grid-template-columns: 41% 59%; border-top: 1px solid var(--line) }
+@keyframes switch-platform {
+  from { opacity: 0; transform: translateX(calc(18px * var(--direction,1))) }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .panel:not([hidden]) > div { animation: switch-platform .38s var(--slide) backwards }
+  .panel:not([hidden]) .setup { animation-delay: 45ms }
+  .steps li { animation: appear .34s ease-out backwards }
+  .steps li:nth-child(2) { animation-delay: 85ms }
+  .steps li:nth-child(3) { animation-delay: 140ms }
+  .tab[aria-selected=true] svg { animation: select-icon .4s var(--slide) }
+}
+@keyframes select-icon { 45% { transform: scale(1.16) translateY(-2px) } }
 @keyframes appear { from { opacity: .55; transform: translateY(4px) } }
 .info, .setup { min-width: 0; padding: clamp(22px,3vw,36px) }
-.info { border-right: 1px solid var(--line) }
+.info {
+  border-right: 1px solid var(--line);
+  background: radial-gradient(ellipse at top left,var(--tint),transparent 64%);
+}
+.filename {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px;
+  color: var(--muted);
+  font: 13px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+}
+.filename svg { color: var(--accent) }
+.info .download {
+  background: linear-gradient(115deg,var(--accent),#27dabb);
+  box-shadow: 0 7px 24px #10b9811a;
+}
+[data-theme=light] .info .download { background: var(--accent) }
+.info .download span { border-left: 1px solid currentColor; padding-left: 15px }
+.info h3 { border-top: 1px solid var(--line); padding-top: 22px }
+.info li svg { background: var(--tint); border-radius: 50%; padding: 2px; width: 18px; height: 18px }
 h2 { font-size: 28px; letter-spacing: -.03em; line-height: 1.25 }
 .info p { margin: 10px 0 22px }
 .download {
@@ -149,10 +216,54 @@ li { font-size: 14px; align-items: start }
 li svg { margin-top: 3px; width: 16px }
 .info li a:hover, .verify a:hover { text-decoration: underline }
 .setup h2 { font-size: 19px; margin-bottom: 17px }
-.terminal { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden }
+.terminal, .digest { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; overflow: hidden }
 .bar { padding: 0 18px; height: 43px; background: var(--alt); color: var(--muted); font: 13px var(--mono) }
 .bar button { margin-left: auto; padding: 7px 0; font: 550 13px system-ui }
 .bar svg { color: inherit }
+.bar > span { min-width: 0; overflow-wrap: anywhere }
+.bar button { flex: none }
+.bar button:hover { color: var(--accent) }
+.steps { counter-reset: step; padding: 0; margin: 0 }
+.steps li { display: block; padding: 12px 18px 16px; transition: background-color .25s }
+.steps li + li { border-top: 1px solid var(--line) }
+.steps li:hover { background: var(--tint) }
+.step-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.step-title::before {
+  counter-increment: step;
+  content: counter(step);
+  color: var(--accent);
+  background: var(--tint);
+  border-radius: 6px;
+  width: 23px;
+  height: 23px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font: 600 12px var(--mono);
+}
+.step-title button { margin-left: auto; justify-content: center; min-width: 32px; min-height: 32px; border-radius: 7px; gap: 0 }
+.step-title button:hover { background: var(--alt) }
+.step-title button svg { margin: 0; color: inherit }
+.step-title button span:not(:empty) { font-size: 12px; padding-left: 6px; color: var(--accent) }
+.steps pre { padding: 6px 0 0; font-size: 13px; line-height: 1.55; color: var(--text) }
+.packages textarea, .digest textarea {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  font: 14px/1.5 var(--mono);
+  background: var(--alt);
+  color: var(--text);
+  border: 1px solid var(--accent);
+}
+.digest { margin-bottom: 16px }
+.digest .bar { height: auto; min-height: 44px; padding: 7px 16px }
+.digest code { display: block; padding: 16px; color: var(--accent); font: 14px/1.6 var(--mono); overflow-wrap: anywhere }
 pre { padding: 18px; font: 14px/1.65 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere }
 .comment { color: var(--muted) }
 details { margin-top: 18px }
@@ -163,11 +274,12 @@ details[open] summary svg:last-child { transform: rotate(180deg) }
 .verify { padding: 0 28px 24px }
 .verify pre { margin-top: 15px; background: var(--bg); border-radius: 8px }
 @media(max-width: 880px) {
+  .tab small { display: none }
   .panel:not([hidden]) { grid-template-columns: 1fr }
   .info { border-right: none; border-bottom: 1px solid var(--line) }
   .hero p { max-width: 65% }
 
-  .download { max-width: 390px }
+  .actions .download { max-width: 390px }
 }
 @media(max-width: 680px) {
   small { font-size: 8px }
@@ -176,6 +288,11 @@ details[open] summary svg:last-child { transform: rotate(180deg) }
   h1 { font-size: 10.6vw }
   .hero p { max-width: 100%; font-size: 15px }
   .eyebrow { font-size: 10px }
+  .tabs { margin: 5px }
+  .tab svg { width: 23px; height: 23px }
+  .steps li { padding: 10px 12px 14px }
+  .step-title { gap: 7px; font-size: 13px }
+  .step-title button { min-height: 40px; min-width: 36px }
   .tab { flex-direction: column; gap: 5px; font-size: 13px; height: 78px }
   .info,.setup,summary { padding: 19px }
   pre { font-size: 13px; padding: 13px }
@@ -184,6 +301,7 @@ details[open] summary svg:last-child { transform: rotate(180deg) }
 }
 @media(max-width: 400px) {
   small, summary span { display: none }
+  .tab { font-size: 12px }
   summary svg:last-child { margin-left: auto }
   .download { padding: 0 12px; font-size: 14px }
 }
@@ -248,17 +366,6 @@ output { margin-left: auto; color: var(--accent) }
 .section-title h2, .tour h2 { font-size: clamp(29px,3vw,40px) }
 .release { flex: 1; justify-content: space-between }
 .release a { white-space: nowrap }
-.tabs { position: relative }
-.tabs::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  width: 25%;
-  height: 2px;
-  background: var(--accent);
-  transform: translateX(calc(100% * var(--index,0)));
-  transition: transform .45s cubic-bezier(.2,.8,.25,1);
-}
 .tab svg, summary svg, #theme svg { transition: transform .35s }
 .tab:hover svg { transform: translateY(-2px) scale(1.1) }
 #theme:hover svg { transform: rotate(35deg) }

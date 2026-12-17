@@ -78,16 +78,17 @@
       </div>
       <section class="packages" aria-label="Download options">
         <div class="tabs" role="tablist" aria-label="Platform">
-          <button class="tab" role="tab" id="tab-windows" aria-selected="true" aria-controls="panel-windows"><svg aria-hidden="true"><use href="icons.svg#windows"></use></svg>Windows</button>
-          <button class="tab" role="tab" id="tab-linux" aria-selected="false" aria-controls="panel-linux"><svg aria-hidden="true"><use href="icons.svg#linux"></use></svg>Linux</button>
-          <button class="tab" role="tab" id="tab-docker" aria-selected="false" aria-controls="panel-docker"><svg aria-hidden="true"><use href="icons.svg#docker"></use></svg>Docker</button>
-          <button class="tab" role="tab" id="tab-python" aria-selected="false" aria-controls="panel-python"><svg aria-hidden="true"><use href="icons.svg#python"></use></svg>Python CLI</button>
+          <button class="tab" role="tab" id="tab-windows" aria-selected="true" aria-controls="panel-windows"><svg aria-hidden="true"><use href="icons.svg#windows"></use></svg><span>Windows<small aria-hidden="true">Standalone · x64</small></span></button>
+          <button class="tab" role="tab" id="tab-linux" aria-selected="false" aria-controls="panel-linux"><svg aria-hidden="true"><use href="icons.svg#linux"></use></svg><span>Linux<small aria-hidden="true">Standalone · x86_64</small></span></button>
+          <button class="tab" role="tab" id="tab-docker" aria-selected="false" aria-controls="panel-docker"><svg aria-hidden="true"><use href="icons.svg#docker"></use></svg><span>Docker<small aria-hidden="true">Compose bundle</small></span></button>
+          <button class="tab" role="tab" id="tab-python" aria-selected="false" aria-controls="panel-python"><svg aria-hidden="true"><use href="icons.svg#python"></use></svg><span>Python CLI<small aria-hidden="true">Python wheel</small></span></button>
         </div>
         <section class="panel" role="tabpanel" id="panel-windows" aria-labelledby="tab-windows">
           <div class="info">
             <h2>Windows x64</h2>
             <p>Standalone sensor, Vision dashboard and sample configuration.</p>
-            <a class="download" id="dl-windows" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper-2.0.0-windows-x86_64.zip">
+            <div class="filename"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg><code>viper-2.0.0-windows-x86_64.zip</code></div>
+            <a class="download" id="dl-windows" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper-2.0.0-windows-x86_64.zip" data-sha256="b213605fc339dae502566846d11c01fcd0e04b13c782122e4ad4f74b2c955b32">
               <svg aria-hidden="true"><use href="icons.svg#download"></use></svg> Download ZIP <span>47.3 MB</span>
             </a>
             <h3>Requirements</h3>
@@ -100,18 +101,24 @@
           <div class="setup">
             <h2><svg aria-hidden="true"><use href="icons.svg#terminal"></use></svg> Quick start</h2>
             <div class="terminal">
-              <div class="bar">PowerShell<button aria-live="polite"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span>Copy</span></button></div>
-              <pre tabindex="0"><code><span class="comment"># Extract the ZIP and open its folder</span>
-if (!(Test-Path config\config.yaml)) {
+              <div class="bar"><span>PowerShell</span><button class="copy-all"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite">Copy all</span></button></div>
+              <ol class="steps">
+                <li>
+                  <div class="step-title">Extract the ZIP and open its folder<button aria-label="Copy step commands" title="Copy step commands"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite"></span></button></div>
+                  <pre><code>if (!(Test-Path config\config.yaml)) {
   Copy-Item config\config.example.yaml config\config.yaml
 }
-.\viper.exe --config config\config.yaml --dry-run
-
-<span class="comment"># Run as administrator with your adapter name</span>
-.\viper.exe -i "Ethernet"
-
-<span class="comment"># Open a second terminal in the same folder</span>
-.\viper.exe --dashboard</code></pre>
+.\viper.exe --config config\config.yaml --dry-run</code></pre>
+                </li>
+                <li>
+                  <div class="step-title">Run as administrator with your adapter name<button aria-label="Copy step commands" title="Copy step commands"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite"></span></button></div>
+                  <pre><code>.\viper.exe -i "Ethernet"</code></pre>
+                </li>
+                <li>
+                  <div class="step-title">Open a second terminal in the same folder<button aria-label="Copy step commands" title="Copy step commands"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite"></span></button></div>
+                  <pre><code>.\viper.exe --dashboard</code></pre>
+                </li>
+              </ol>
             </div>
           </div>
         </section>
@@ -119,7 +126,8 @@ if (!(Test-Path config\config.yaml)) {
           <div class="info">
             <h2>Linux x86_64</h2>
             <p>Standalone sensor, Vision dashboard and sample configuration.</p>
-            <a class="download" id="dl-linux" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper-2.0.0-linux-x86_64.tar.gz">
+            <div class="filename"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg><code>viper-2.0.0-linux-x86_64.tar.gz</code></div>
+            <a class="download" id="dl-linux" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper-2.0.0-linux-x86_64.tar.gz" data-sha256="3beaebeb424833cd81a025efed0f1183dc163eda8fcb512f16ebf32ba0623a10">
               <svg aria-hidden="true"><use href="icons.svg#download"></use></svg> Download TAR.GZ <span>83.8 MB</span>
             </a>
             <h3>Requirements</h3>
@@ -132,18 +140,24 @@ if (!(Test-Path config\config.yaml)) {
           <div class="setup">
             <h2><svg aria-hidden="true"><use href="icons.svg#terminal"></use></svg> Quick start</h2>
             <div class="terminal">
-              <div class="bar">Bash<button aria-live="polite"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span>Copy</span></button></div>
-              <pre tabindex="0"><code><span class="comment"># Extract and validate</span>
-tar -xzf viper-*-linux-x86_64.tar.gz
+              <div class="bar"><span>Bash</span><button class="copy-all"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite">Copy all</span></button></div>
+              <ol class="steps">
+                <li>
+                  <div class="step-title">Extract and validate<button aria-label="Copy step commands" title="Copy step commands"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite"></span></button></div>
+                  <pre><code>tar -xzf viper-*-linux-x86_64.tar.gz
 cd viper-*-linux-x86_64
 cp -n config/config.example.yaml config/config.yaml
-./viper --config config/config.yaml --dry-run
-
-<span class="comment"># Use your network interface</span>
-sudo ./viper -i eth0
-
-<span class="comment"># In a second terminal</span>
-./viper --dashboard</code></pre>
+./viper --config config/config.yaml --dry-run</code></pre>
+                </li>
+                <li>
+                  <div class="step-title">Start the sensor on your interface<button aria-label="Copy step commands" title="Copy step commands"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite"></span></button></div>
+                  <pre><code>sudo ./viper -i eth0</code></pre>
+                </li>
+                <li>
+                  <div class="step-title">Open the dashboard in a second terminal<button aria-label="Copy step commands" title="Copy step commands"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite"></span></button></div>
+                  <pre><code>./viper --dashboard</code></pre>
+                </li>
+              </ol>
             </div>
           </div>
         </section>
@@ -151,29 +165,35 @@ sudo ./viper -i eth0
           <div class="info">
             <h2>Docker Compose</h2>
             <p>Compose files and sample configuration. Docker pulls the image from GitHub Container Registry.</p>
-            <a class="download" id="dl-docker" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper-2.0.0-docker-bundle.tar.gz">
+            <div class="filename"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg><code>viper-2.0.0-docker-bundle.tar.gz</code></div>
+            <a class="download" id="dl-docker" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper-2.0.0-docker-bundle.tar.gz" data-sha256="5633fbcc99a7923111e126c2a015a6162838c2aaf936f56f39b3e082e4f02bd9">
               <svg aria-hidden="true"><use href="icons.svg#download"></use></svg> Download TAR.GZ <span>3.3 KB</span>
             </a>
             <h3>Requirements</h3>
             <ul>
               <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span>Docker Engine and Compose v2</span></li>
               <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span>Linux host recommended for live capture</span></li>
-              <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span>OpenSSL for the key command below</span></li>
+              <li><svg aria-hidden="true"><use href="icons.svg#check"></use></svg><span>OpenSSL to generate the API key</span></li>
             </ul>
           </div>
           <div class="setup">
             <h2><svg aria-hidden="true"><use href="icons.svg#terminal"></use></svg> Quick start</h2>
             <div class="terminal">
-              <div class="bar">Bash<button aria-live="polite"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span>Copy</span></button></div>
-              <pre tabindex="0"><code><span class="comment"># Extract and configure</span>
-tar -xzf viper-*-docker-bundle.tar.gz
+              <div class="bar"><span>Bash</span><button class="copy-all"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite">Copy all</span></button></div>
+              <ol class="steps">
+                <li>
+                  <div class="step-title">Extract and configure<button aria-label="Copy step commands" title="Copy step commands"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite"></span></button></div>
+                  <pre><code>tar -xzf viper-*-docker-bundle.tar.gz
 cd viper-*-docker
 cp -n config/config.example.yaml config/config.yaml
-mkdir -p logs captures
-
-<span class="comment"># Generate a key and start the services</span>
-export VIPER_DASHBOARD_API_KEY="$(openssl rand -hex 32)"
+mkdir -p logs captures</code></pre>
+                </li>
+                <li>
+                  <div class="step-title">Generate a key and start the services<button aria-label="Copy step commands" title="Copy step commands"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite"></span></button></div>
+                  <pre><code>export VIPER_DASHBOARD_API_KEY="$(openssl rand -hex 32)"
 docker compose up -d</code></pre>
+                </li>
+              </ol>
             </div>
           </div>
         </section>
@@ -181,7 +201,8 @@ docker compose up -d</code></pre>
           <div class="info">
             <h2>Python CLI</h2>
             <p>Install the viper and viper-dashboard commands in a virtual environment.</p>
-            <a class="download" id="dl-wheel" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper_nids-2.0.0-py3-none-any.whl">
+            <div class="filename"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg><code>viper_nids-2.0.0-py3-none-any.whl</code></div>
+            <a class="download" id="dl-wheel" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper_nids-2.0.0-py3-none-any.whl" data-sha256="a2fa149a954f69fbdaebef304a9fa9bc3a940420910f4044b17443468168ee67">
               <svg aria-hidden="true"><use href="icons.svg#download"></use></svg> Download wheel <span>99.7 KB</span>
             </a>
             <h3>Requirements</h3>
@@ -194,15 +215,21 @@ docker compose up -d</code></pre>
           <div class="setup">
             <h2><svg aria-hidden="true"><use href="icons.svg#terminal"></use></svg> Quick start</h2>
             <div class="terminal">
-              <div class="bar">Terminal<button aria-live="polite"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span>Copy</span></button></div>
-              <pre tabindex="0"><code><span class="comment"># Create a virtual environment</span>
-python -m venv .venv
-
-<span class="comment"># Activate it before installing the wheel</span>
-python -m pip install <span id="wheel-filename">viper_nids-2.0.0-py3-none-any.whl</span>
-
-<span class="comment"># Preview the dashboard with demo data</span>
-viper-dashboard --demo</code></pre>
+              <div class="bar"><span>Terminal</span><button class="copy-all"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite">Copy all</span></button></div>
+              <ol class="steps">
+                <li>
+                  <div class="step-title">Create a virtual environment<button aria-label="Copy step commands" title="Copy step commands"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite"></span></button></div>
+                  <pre><code>python -m venv .venv</code></pre>
+                </li>
+                <li>
+                  <div class="step-title">Activate the environment, then install the wheel<button aria-label="Copy step commands" title="Copy step commands"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite"></span></button></div>
+                  <pre><code>python -m pip install <span id="wheel-filename">viper_nids-2.0.0-py3-none-any.whl</span></code></pre>
+                </li>
+                <li>
+                  <div class="step-title">Preview the dashboard with demo data<button aria-label="Copy step commands" title="Copy step commands"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite"></span></button></div>
+                  <pre><code>viper-dashboard --demo</code></pre>
+                </li>
+              </ol>
             </div>
           </div>
         </section>
@@ -210,6 +237,10 @@ viper-dashboard --demo</code></pre>
       <details id="verify">
         <summary><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg> Verify your download <span>SHA-256</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></summary>
         <div class="verify">
+          <div class="digest" hidden>
+            <div class="bar"><span></span><button><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite">Copy hash</span></button></div>
+            <code></code>
+          </div>
           <p>Save <a id="dl-checksums" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a> beside your download. Compare the hash for your file with its entry before running it.</p>
           <pre><code><span class="comment"># Windows PowerShell</span>
 Get-FileHash .\viper* -Algorithm SHA256

@@ -4,12 +4,96 @@
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
+  const layer = document.getElementById("packets");
+  const pen = layer.getContext("2d");
+  const modes = document.querySelectorAll(".modes button");
+  const pause = document.getElementById("pause");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const routes = [];
+  let mode = 0;
+  let paused = reduced.matches;
+  let visible = false;
+  let frame;
+  let elapsed = 0;
+  let last = 0;
+
+  // Animate only the packets. The projected mesh is cached on the base canvas.
+  function paintPackets() {
+    pen.clearRect(0, 0, layer.width, layer.height);
+    const light = document.documentElement.dataset.theme === "light";
+    const color = (light ? ["#047857", "#b45309", "#be123c"] : ["#7fffd4", "#fbbf24", "#fb7185"])[mode];
+    pen.fillStyle = color;
+    pen.strokeStyle = color;
+    const count = [12, 26, 64][mode];
+    for (let i = 0; i < count; i++) {
+      const route = routes[(i * 7) % routes.length];
+      const speed = (1 + i % 5 * .12) * [12, 19, 36][mode];
+      const pos = (elapsed * speed + i * 37) % 100;
+      const start = Math.floor(pos);
+      const fraction = pos - start;
+      const [x, y] = route[start];
+      const [nextX, nextY] = route[start + 1];
+      const px = x + fraction * (nextX - x);
+      const py = y + fraction * (nextY - y);
+      pen.globalAlpha = .95;
+      pen.beginPath();
+      pen.arc(px, py, 2.3, 0, 2*Math.PI);
+      pen.fill();
+      pen.globalAlpha = .3;
+      pen.beginPath();
+      pen.moveTo(px, py);
+      for (let j = start; j >= Math.max(0, start-4); j--) pen.lineTo(...route[j]);
+      pen.stroke();
+    }
+  }
+
+  function tick(time) {
+    if (time - last >= 32) {
+      elapsed += Math.min(time - last, 64) / 1000;
+      last = time;
+      paintPackets();
+    }
+    frame = requestAnimationFrame(tick);
+  }
+  function syncMotion() {
+    cancelAnimationFrame(frame);
+    pause.textContent = paused ? "▶" : "Ⅱ";
+    pause.setAttribute("aria-label", paused ? "Play animation" : "Pause animation");
+    if (visible && !paused && !document.hidden && routes.length) frame = requestAnimationFrame(tick);
+  }
+  pause.onclick = () => {
+    paused = !paused;
+    syncMotion();
+  };
+  reduced.onchange = () => {
+    paused = reduced.matches;
+    syncMotion();
+  };
+  document.addEventListener("visibilitychange", syncMotion);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncMotion();
+  }).observe(layer);
+  modes.forEach((button, index) => {
+    button.onclick = () => {
+      mode = index;
+      for (const item of modes) item.setAttribute("aria-pressed", item === button);
+      document.querySelector("output").textContent = ["128 packets/s", "42 ports / 5s", "8,640 packets/s"][mode];
+      if (routes.length) paintPackets();
+    };
+  });
+
   function draw() {
     const { clientWidth: width, clientHeight: height } = canvas;
     const scale = Math.min(devicePixelRatio, 2);
     canvas.width = width * scale;
     canvas.height = height * scale;
     ctx.scale(scale, scale);
+    layer.width = canvas.width;
+    layer.height = canvas.height;
+    pen.scale(scale, scale);
+    pen.lineWidth = 2;
+    routes.length = 0;
     const light = document.documentElement.dataset.theme === "light";
     const ink = light ? "#047857" : "#34d399";
     ctx.strokeStyle = ink;
@@ -61,6 +145,7 @@
         ctx.lineTo(...points[i]);
       });
       ctx.stroke();
+      if (row >= 8 && row <= 39) routes.push(points);
       previous = points;
     }
     for (const [x,y] of beacons) {
@@ -78,6 +163,8 @@
       ctx.fill();
       ctx.shadowBlur = 0;
     }
+    paintPackets();
+    syncMotion();
   }
   new ResizeObserver(draw).observe(canvas);
   new MutationObserver(draw).observe(document.documentElement, { attributeFilter: ["data-theme"] });

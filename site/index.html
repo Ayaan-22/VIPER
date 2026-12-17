@@ -13,6 +13,8 @@
   <header>
     <nav class="wrap">
       <a class="brand" href="./"><span class="mark">V</span><span>VIPER<small>VISION / SECURITY OPERATIONS</small></span></a>
+      <a class="jump" href="#downloads">Downloads</a>
+      <a class="jump" href="#vision">Dashboard</a>
       <a href="https://github.com/Ayaan-22/VIPER#readme" aria-label="Documentation"><svg aria-hidden="true"><use href="icons.svg#book-open"></use></svg><span>Documentation</span></a>
       <a href="https://github.com/Ayaan-22/VIPER" aria-label="GitHub"><svg aria-hidden="true"><use href="icons.svg#github"></use></svg><span>GitHub</span><svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
       <button id="theme" aria-label="Switch to light mode"><svg aria-hidden="true"><use href="icons.svg#sun"></use></svg><svg aria-hidden="true"><use href="icons.svg#moon"></use></svg></button>
@@ -20,18 +22,38 @@
   </header>
   <main>
     <section class="hero">
-      <canvas aria-hidden="true"></canvas>
+      <div class="landscape" aria-hidden="true">
+        <canvas></canvas>
+        <canvas id="packets"></canvas>
+      </div>
       <div class="wrap">
         <div class="eyebrow"><svg aria-hidden="true"><use href="icons.svg#activity"></use></svg> Network intrusion detection</div>
-        <h1>Download <strong>VIPER</strong></h1>
-        <p>Monitor network traffic, detect threats in real time and investigate packet captures with the VIPER Vision dashboard.</p>
+        <h1>See what crosses<br><strong>your network.</strong></h1>
+        <p>Spot scans and traffic spikes in real time. Trace alerts back to packet captures in your local VIPER Vision dashboard.</p>
+        <div class="actions">
+          <a class="download" id="primary" href="#downloads"><svg aria-hidden="true"><use href="icons.svg#download"></use></svg> <b>Download VIPER</b></a>
+          <a class="preview" href="#vision">Explore dashboard <svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></a>
+        </div>
+        <div class="simulation">
+          <div class="readout"><span>Traffic demo</span><output>128 packets/s</output>
+            <button id="pause" aria-label="Pause animation">Ⅱ</button>
+          </div>
+          <div class="modes" role="group" aria-label="Simulated traffic">
+            <button aria-pressed="true">Baseline</button>
+            <button aria-pressed="false">Port scan</button>
+            <button aria-pressed="false">Flood</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="wrap" id="downloads">
+      <div class="section-title">
+        <h2>Download VIPER</h2>
         <div class="release">
           <span id="release-version">v2.0.0</span>
           <a href="https://github.com/Ayaan-22/VIPER/releases">All releases <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
         </div>
       </div>
-    </section>
-    <div class="wrap">
       <section class="packages" aria-label="Download options">
         <div class="tabs" role="tablist" aria-label="Platform">
           <button class="tab" role="tab" id="tab-windows" aria-selected="true" aria-controls="panel-windows"><svg aria-hidden="true"><use href="icons.svg#windows"></use></svg>Windows</button>
@@ -179,6 +201,34 @@ shasum -a 256 viper*</code></pre>
       </details>
       <noscript><a href="https://github.com/Ayaan-22/VIPER/releases">All platform downloads on GitHub</a></noscript>
     </div>
+    <section class="wrap tour" id="vision">
+      <div class="eyebrow">VIPER Vision / Demo data</div>
+      <h2>Inside the dashboard</h2>
+      <div class="gallery">
+        <div class="views" role="group" aria-label="Dashboard previews">
+          <button aria-pressed="true" data-view="overview">
+            Network overview
+            <span>Track packet rates, sensor health and recent detections in one view.</span>
+          </button>
+          <button aria-pressed="false" data-view="alerts">
+            Alert inbox
+            <span>Review severity, source and target before opening the evidence for an alert.</span>
+          </button>
+          <button aria-pressed="false" data-view="protocols">
+            Protocol analytics
+            <span>Compare the protocols in captured traffic with those in your alerts.</span>
+          </button>
+        </div>
+        <button class="screen" aria-label="Expand dashboard preview">
+          <img src="overview-dark.jpg" loading="lazy" width="1440" height="940" alt="Network overview with simulated traffic">
+          <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg>
+        </button>
+      </div>
+    </section>
+    <dialog aria-label="Expanded dashboard preview">
+      <form method="dialog"><button>Close ×</button></form>
+      <img alt="">
+    </dialog>
   </main>
   <footer class="wrap">Only monitor networks you own or have explicit written permission to analyze.</footer>
 </body>

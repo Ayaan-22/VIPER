@@ -1,7 +1,16 @@
 (function () {
   const theme = document.getElementById("theme");
+  function previewPath(choice) {
+    const suffix = document.documentElement.dataset.theme === "light" ? "" : "-dark";
+    return choice.dataset.view + suffix + ".jpg";
+  }
+
   function setTheme(value) {
     document.documentElement.dataset.theme = value;
+    const selected = document.querySelector(".views [aria-pressed=true]");
+    const preview = document.querySelector(".screen img");
+    preview.src = previewPath(selected);
+    preview.alt = selected.firstChild.textContent.trim() + " with simulated data";
     theme.setAttribute("aria-label", "Switch to " + (value === "light" ? "dark" : "light") + " mode");
   }
   try {
@@ -20,13 +29,21 @@
   };
 
   const tabs = [...document.querySelectorAll(".tab")];
+  const primary = document.getElementById("primary");
+  function updateDownload() {
+    const panel = document.querySelector(".panel:not([hidden])");
+    primary.href = panel.querySelector(".download").href;
+    primary.querySelector("b").textContent = "Download " + panel.querySelector("h2").textContent;
+  }
   function activate(tab) {
+    tab.parentElement.style.setProperty("--index", tabs.indexOf(tab));
     for (const item of tabs) {
       const selected = item === tab;
       item.setAttribute("aria-selected", selected);
       item.tabIndex = selected ? 0 : -1;
       document.getElementById(item.getAttribute("aria-controls")).hidden = !selected;
     }
+    updateDownload();
   }
   tabs.forEach((tab, index) => {
     tab.onclick = () => activate(tab);
@@ -65,6 +82,34 @@
     };
   }
 
+  const screen = document.querySelector(".screen");
+  const dialog = document.querySelector("dialog");
+  const views = document.querySelectorAll(".views button");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const choice of views) {
+    choice.onclick = () => {
+      if (choice.getAttribute("aria-pressed") === "true") return;
+      for (const view of views) view.setAttribute("aria-pressed", view === choice);
+      const image = new Image();
+      image.alt = choice.firstChild.textContent.trim() + " with simulated data";
+      image.onload = () => {
+        if (choice.getAttribute("aria-pressed") !== "true" || image.getAttribute("src") !== previewPath(choice)) return;
+        screen.querySelector("img").replaceWith(image);
+        if (!reduced.matches) {
+          image.animate([{opacity: .25, transform: "scale(1.025)"}, {opacity: 1, transform: "none"}], 360);
+        }
+      };
+      image.src = previewPath(choice);
+    };
+  }
+  screen.onclick = () => {
+    dialog.querySelector("img").replaceWith(screen.querySelector("img").cloneNode());
+    dialog.showModal();
+  };
+  dialog.onclick = event => {
+    if (event.target === dialog) dialog.close();
+  };
+
   const repo = document.body.dataset.githubRepo;
 
   fetch(`https://api.github.com/repos/${repo}/releases/latest`)
@@ -101,6 +146,7 @@
           document.getElementById("wheel-filename").textContent = asset.name;
         }
       }
+      updateDownload();
       document.getElementById("release-version").textContent = `${release.tag_name}`;
     })
     .catch(() => {

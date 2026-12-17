@@ -9,6 +9,7 @@
   <script defer src="app.js"></script>
   <script defer src="terrain.js"></script>
   <script defer src="explore.js"></script>
+  <script defer src="tour.js"></script>
 </head>
 <body id="top" data-github-repo="Ayaan-22/VIPER">
   <header>
@@ -256,26 +257,40 @@ shasum -a 256 viper*</code></pre>
     </div>
     <section class="wrap tour" id="vision">
       <div class="eyebrow">VIPER Vision / Demo data</div>
-      <h2>Inside the dashboard</h2>
+      <div class="tour-heading">
+        <h2>Inside the dashboard</h2>
+        <div class="tour-controls">
+          <button data-step="-1" aria-label="Previous preview"><svg aria-hidden="true"><use href="icons.svg#arrow-left"></use></svg></button>
+          <button data-step="1" aria-label="Next preview"><svg aria-hidden="true"><use href="icons.svg#arrow-right"></use></svg></button>
+        </div>
+      </div>
       <div class="gallery">
         <div class="views" role="group" aria-label="Dashboard previews">
           <button aria-pressed="true" data-view="overview">
-            Network overview
+            <svg aria-hidden="true"><use href="icons.svg#activity"></use></svg><b>Network overview</b>
             <span>Track packet rates, sensor health and recent detections in one view.</span>
           </button>
           <button aria-pressed="false" data-view="alerts">
-            Alert inbox
+            <svg aria-hidden="true"><use href="icons.svg#inbox"></use></svg><b>Alert inbox</b>
             <span>Review severity, source and target before opening the evidence for an alert.</span>
           </button>
           <button aria-pressed="false" data-view="protocols">
-            Protocol analytics
+            <svg aria-hidden="true"><use href="icons.svg#layers"></use></svg><b>Protocol analytics</b>
             <span>Compare the protocols in captured traffic with those in your alerts.</span>
           </button>
         </div>
-        <button class="screen" aria-label="Expand dashboard preview">
-          <img src="overview-dark.jpg" loading="lazy" width="1440" height="940" alt="Network overview with simulated traffic">
-          <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg>
-        </button>
+        <div class="preview-stage">
+          <button class="screen" aria-label="Expand dashboard preview" aria-haspopup="dialog">
+            <span class="screen-bar">
+              <span class="preview-name" aria-live="polite">Network overview</span>
+              <span class="expand">Expand <svg aria-hidden="true"><use href="icons.svg#maximize-2"></use></svg></span>
+            </span>
+            <span class="slides">
+              <img src="overview-dark.jpg" loading="lazy" width="1440" height="940" alt="Network overview with simulated traffic">
+            </span>
+          </button>
+          <p class="preview-error" role="status"></p>
+        </div>
       </div>
     </section>
     <section class="wrap learn" id="how">
@@ -401,8 +416,15 @@ shasum -a 256 viper*</code></pre>
       </div>
     </section>
     <dialog aria-label="Expanded dashboard preview">
-      <form method="dialog"><button>Close ×</button></form>
-      <img alt="">
+      <div class="tour-controls">
+        <span class="preview-name" aria-live="polite"></span>
+        <button data-step="-1" aria-label="Previous preview"><svg aria-hidden="true"><use href="icons.svg#arrow-left"></use></svg></button>
+          <button data-step="1" aria-label="Next preview"><svg aria-hidden="true"><use href="icons.svg#arrow-right"></use></svg></button>
+        <button id="zoom" aria-label="Zoom in"><svg aria-hidden="true"><use href="icons.svg#zoom-in"></use></svg></button>
+        <button id="close-preview" aria-label="Close preview" autofocus><svg aria-hidden="true"><use href="icons.svg#x"></use></svg></button>
+      </div>
+      <div class="viewport"><div class="slides"><img alt=""></div></div>
+      <p class="preview-error" role="status"></p>
     </dialog>
   </main>
   <footer>

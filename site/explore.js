@@ -65,23 +65,100 @@
   sizes.observe(document.querySelector("main"));
   updateSection();
 
-  const stages = [...document.querySelectorAll(".stages button")];
+  const journey = document.querySelector(".journey");
+  const flow = journey.querySelector(".stages");
+  const stages = [...flow.querySelectorAll("button")];
   const next = document.getElementById("next-stage");
+  const previous = document.getElementById("prev-stage");
+  const play = document.getElementById("play-tour");
+  const motion = document.getElementById("motion-toggle");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const last = stages.length - 1;
   let current = 0;
+  let timer;
+
+  function setControl(button, text, icon) {
+    button.querySelector("span").textContent = text;
+    button.querySelector("use").setAttribute("href", "icons.svg#" + icon);
+  }
+
   function showStage(index) {
+    journey.style.setProperty("--direction", index < current ? -1 : 1);
+    journey.style.setProperty("--progress", index / last);
     current = index;
     stages.forEach((button, i) => {
       button.setAttribute("aria-pressed", i === index);
       button.classList.toggle("complete", i < index);
-      document.getElementById(button.getAttribute("aria-controls")).hidden = i !== index;
+      document.getElementById(button.getAttribute("aria-controls")).inert = i !== index;
     });
-    next.firstChild.textContent = index === stages.length - 1 ? "Start again " : "Next step ";
-    document.querySelector(".stages").style.setProperty("--progress", index / (stages.length - 1));
+    document.getElementById("stage-count").textContent = "Stage " + (index + 1) + " of " + stages.length;
+    previous.disabled = index === 0;
+    if (index === last) setControl(next, "Start again", "rotate-ccw");
+    else setControl(next, "Next stage", "arrow-right");
   }
+
+  function stopTour() {
+    clearInterval(timer);
+    timer = undefined;
+    setControl(play, "Play walkthrough", "play");
+  }
+  function selectStage(index) {
+    stopTour();
+    showStage(index);
+  }
+  play.onclick = () => {
+    if (timer) return stopTour();
+    if (current === last) showStage(0);
+    setControl(play, "Pause walkthrough", "pause");
+    timer = setInterval(() => {
+      showStage(current + 1);
+      if (current === last) stopTour();
+    }, 7500);
+  };
+  previous.onclick = () => selectStage(current - 1);
+  next.onclick = () => selectStage(current === last ? 0 : current + 1);
   stages.forEach((button, index) => {
-    button.onclick = () => showStage(index);
+    button.onclick = () => selectStage(index);
+    button.onkeydown = event => {
+      const keys = {
+        ArrowLeft: Math.max(0, index - 1),
+        ArrowRight: Math.min(last, index + 1),
+        Home: 0,
+        End: last,
+      };
+      const target = keys[event.key];
+      if (target === undefined) return;
+      event.preventDefault();
+      selectStage(target);
+      stages[target].focus({ preventScroll: true });
+    };
   });
-  next.onclick = () => showStage((current + 1) % stages.length);
+
+  function resetTilt() {
+    flow.style.removeProperty("--tilt");
+    flow.style.removeProperty("--turn");
+  }
+  flow.onpointermove = event => {
+    if (event.pointerType !== "mouse" || reduced.matches || flow.classList.contains("paused")) return;
+    const rect = flow.getBoundingClientRect();
+    flow.style.setProperty("--turn", ((event.clientX - rect.left) / rect.width - .5) * 32 + "deg");
+    flow.style.setProperty("--tilt", (.5 - (event.clientY - rect.top) / rect.height) * 20 + "deg");
+  };
+  flow.onpointerleave = resetTilt;
+  motion.onclick = () => {
+    const paused = flow.classList.toggle("paused");
+    resetTilt();
+    if (paused) setControl(motion, "Resume flow", "play");
+    else setControl(motion, "Pause flow", "pause");
+  };
+  reduced.addEventListener("change", resetTilt);
+  new IntersectionObserver(([entry]) => {
+    flow.classList.toggle("offscreen", !entry.isIntersecting);
+    if (!entry.isIntersecting) stopTour();
+  }).observe(journey);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopTour();
+  });
 
   const examples = [
     {

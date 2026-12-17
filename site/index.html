@@ -295,35 +295,64 @@ shasum -a 256 viper*</code></pre>
     </section>
     <section class="wrap learn" id="how">
       <div class="eyebrow">Sample investigation</div>
-      <h2>How VIPER works</h2>
-      <div class="journey" aria-live="polite">
+      <div class="flow-heading">
+        <h2>How VIPER works</h2>
+        <button id="play-tour"><svg aria-hidden="true"><use href="icons.svg#play"></use></svg><span>Play walkthrough</span></button>
+      </div>
+      <div class="journey">
         <div class="stages" role="group" aria-label="Follow a port scan alert">
-          <button aria-pressed="true" aria-controls="stage-0"><svg aria-hidden="true"><use href="icons.svg#radio"></use></svg>Capture</button>
-          <button aria-pressed="false" aria-controls="stage-1"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg>Process</button>
-          <button aria-pressed="false" aria-controls="stage-2"><svg aria-hidden="true"><use href="icons.svg#activity"></use></svg>Detect</button>
-          <button aria-pressed="false" aria-controls="stage-3"><svg aria-hidden="true"><use href="icons.svg#inbox"></use></svg>Investigate</button>
+          <div class="packet-track" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <button aria-pressed="true" aria-controls="stage-0">
+            <span class="node" aria-hidden="true"><span class="pedestal"></span><svg aria-hidden="true"><use href="icons.svg#radio"></use></svg></span>
+            Capture
+          </button>
+          <button aria-pressed="false" aria-controls="stage-1">
+            <span class="node" aria-hidden="true"><span class="pedestal"></span><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg></span>
+            Process
+          </button>
+          <button aria-pressed="false" aria-controls="stage-2">
+            <span class="node" aria-hidden="true"><span class="pedestal"></span><svg aria-hidden="true"><use href="icons.svg#activity"></use></svg></span>
+            Detect
+          </button>
+          <button aria-pressed="false" aria-controls="stage-3">
+            <span class="node" aria-hidden="true"><span class="pedestal"></span><svg aria-hidden="true"><use href="icons.svg#inbox"></use></svg></span>
+            Investigate
+          </button>
         </div>
-        <div class="stage" id="stage-0">
-          <h3>Listen on one interface</h3>
-          <p>Scapy receives packets visible to the network adapter you select. A capture filter can narrow the traffic. With PCAP recording enabled, VIPER also saves a copy for later review.</p>
-          <code>TCP SYN · 192.0.2.8 → 192.0.2.40</code>
+        <div class="flow-bar">
+          <span id="stage-count">Stage 1 of 4</span>
+          <button id="motion-toggle"><svg aria-hidden="true"><use href="icons.svg#pause"></use></svg><span>Pause flow</span></button>
         </div>
-        <div class="stage" id="stage-1" hidden>
-          <h3>Group related packets</h3>
-          <p>A bounded queue feeds the packet processor. For a multi-port scan, VIPER groups eligible TCP SYN packets by source and destination and counts distinct destination ports in a sliding window.</p>
-          <code>14 distinct ports · 10-second window</code>
+        <div class="stage-body">
+          <div class="stage-copy" aria-live="polite" aria-atomic="true">
+            <div class="stage" id="stage-0">
+              <h3>Listen on one interface</h3>
+              <p>Scapy receives packets visible to the network adapter you select. A capture filter can narrow the traffic. With PCAP recording enabled, VIPER also saves a copy for later review.</p>
+              <code>TCP SYN · 192.0.2.8 → 192.0.2.40</code>
+            </div>
+            <div class="stage" id="stage-1" inert>
+              <h3>Group related packets</h3>
+              <p>A bounded queue feeds the packet processor. For a multi-port scan, VIPER groups eligible TCP SYN packets by source and destination and counts distinct destination ports in a sliding window.</p>
+              <code>14 distinct ports · 10-second window</code>
+            </div>
+            <div class="stage" id="stage-2" inert>
+              <h3>Recognize a scan pattern</h3>
+              <p>The next SYN reaches a fifteenth distinct port on the same host within ten seconds. That meets the example configuration’s scan threshold. VIPER limits repeat alerts for the same pattern.</p>
+              <code>15 distinct ports · HIGH severity</code>
+            </div>
+            <div class="stage" id="stage-3" inert>
+              <h3>Follow the alert into Vision</h3>
+              <p>The dashboard indexes the sensor log in SQLite. Open the alert inbox to inspect the source, target and timing, then compare the event with a saved packet capture if one is available.</p>
+              <code>Alert inbox → Scan activity → Packet captures</code>
+            </div>
+          </div>
+          <div class="step-controls">
+            <button id="prev-stage" aria-label="Previous stage" disabled><svg aria-hidden="true"><use href="icons.svg#arrow-left"></use></svg></button>
+            <button id="next-stage"><span>Next stage</span><svg aria-hidden="true"><use href="icons.svg#arrow-right"></use></svg></button>
+          </div>
         </div>
-        <div class="stage" id="stage-2" hidden>
-          <h3>Recognize a scan pattern</h3>
-          <p>The next SYN reaches a fifteenth distinct port on the same host within ten seconds. That meets the example configuration’s scan threshold. VIPER limits repeat alerts for the same pattern.</p>
-          <code>15 distinct ports · HIGH severity</code>
-        </div>
-        <div class="stage" id="stage-3" hidden>
-          <h3>Follow the alert into Vision</h3>
-          <p>The dashboard indexes the sensor log in SQLite. Open the alert inbox to inspect the source, target and timing, then compare the event with a saved packet capture if one is available.</p>
-          <code>Alert inbox → Scan activity → Packet captures</code>
-        </div>
-        <button id="next-stage">Next step <svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
       </div>
     </section>
     <section class="wrap learn" id="architecture">

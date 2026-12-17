@@ -74,15 +74,19 @@ small { display: block; color: var(--muted); font: 600 10px/1.4 system-ui; lette
 [data-theme=light] #theme svg:last-child { display: block }
 nav a:hover, button:hover, .release a:hover, summary:hover { color: var(--accent) }
 .hero { position: relative; isolation: isolate; overflow: hidden }
-.hero .wrap { position: relative; padding: 80px 0 90px }
+.hero .wrap { position: relative; padding: 95px 0 106px }
 canvas { width: 100%; height: 100%; position: absolute; inset: 0 }
 .landscape {
   position: absolute;
   z-index: -1;
-  right: 0;
-  height: 100%;
-  width: max(62%, calc(50% + 155px));
-  mask-image: linear-gradient(to right, transparent, black 38%);
+  width: 78%;
+  left: 37%;
+  top: 0;
+  bottom: 54px;
+  mask-image: linear-gradient(to right, transparent 9%, black 28%, black 87%, transparent),
+              linear-gradient(transparent, black 10%, black 86%, transparent);
+  mask-composite: intersect;
+  pointer-events: none;
 }
 .eyebrow, h3 {
   font: 650 12px/1.5 var(--mono);
@@ -198,7 +202,17 @@ body, .packages, .terminal, details, .tab, .bar { transition: background-color .
 .hero h1 { font-size: clamp(42px,5.4vw,76px); line-height: 1.06; margin: 18px 0 22px }
 .actions, .section-title, .readout, .modes, .preview { display: flex; align-items: center; gap: 18px }
 .actions { margin-top: 30px; flex-wrap: wrap }
-.actions .download { background: linear-gradient(115deg,var(--accent),#29d7bb); color: #042419 }
+.actions .download { background: linear-gradient(115deg,var(--accent),#29d7bb); color: #042419; position: relative; overflow: hidden }
+.actions .download::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg,transparent 25%,#ffffff55,transparent 75%);
+  transform: translateX(-110%);
+}
+.actions .download:hover::after { transform: translateX(110%); transition: transform .7s }
+.simulation { transition: border-color .4s, box-shadow .4s }
+.simulation:hover { border-color: color-mix(in srgb,var(--accent) 40%,var(--line)); box-shadow: 0 12px 36px #10b98115 }
 [data-theme=light] .actions .download { background: #047857; color: white }
 .download { transition: transform .25s, box-shadow .25s }
 .download:hover { transform: translateY(-3px); box-shadow: 0 7px 28px #10b98142 }
@@ -209,9 +223,10 @@ body, .packages, .terminal, details, .tab, .bar { transition: background-color .
 .preview:hover svg { transform: translateY(3px) }
 .simulation {
   position: absolute;
-  bottom: 54px;
-  right: 0;
-  width: 315px;
+  bottom: 50px;
+  left: 76%;
+  width: 324px;
+  margin-left: -162px;
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -283,6 +298,7 @@ dialog::backdrop { background: #04070bec; backdrop-filter: blur(8px) }
 dialog[open] { animation: appear .3s ease-out }
 dialog button { margin-left: auto; padding: 10px 16px }
 dialog img { max-height: 84vh; object-fit: contain }
+@keyframes materialize { from { opacity: 0; transform: scale(.89) } }
 @keyframes rise { from { transform: translateY(22px) } }
 @keyframes enter { from { opacity: 0; transform: translateY(18px) } }
 @media(prefers-reduced-motion:no-preference) {
@@ -290,6 +306,7 @@ dialog img { max-height: 84vh; object-fit: contain }
   .hero h1 { animation-delay: .08s }
   .hero p { animation-delay: .16s }
   .hero .actions { animation-delay: .24s }
+  .hero .landscape { animation: materialize 1.15s cubic-bezier(.22,.72,.24,1) backwards }
   .hero .simulation { animation-delay: .32s }
   @supports (animation-timeline:view()) {
     .gallery, details { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 50% }
@@ -302,15 +319,16 @@ dialog img { max-height: 84vh; object-fit: contain }
   .views button { padding: 12px; font-size: 16px }
 }
 @media(max-width: 880px) {
-  .hero p { max-width: 56% }
-  .hero .wrap { padding: 50px 0 62px }
+  .hero p { max-width: 50% }
+  .hero .wrap { padding: 70px 0 78px }
+  .simulation { width: 284px; margin-left: -142px }
 }
 @media(max-width: 680px) {
   .hero .wrap { padding: 38px 0 34px }
   .hero h1 { font-size: 10.7vw }
   .hero p { max-width: 100% }
-  .landscape { height: 290px; width: 100%; bottom: 54px; mask-image: linear-gradient(transparent,black 20%,black 76%,transparent) }
-  .simulation { position: relative; width: 100%; bottom: auto; margin-top: 175px; padding: 9px }
+  .landscape { inset: auto auto 100px -10%; width: 120%; height: 315px; mask-image: linear-gradient(transparent,black 12%, black 88%,transparent) }
+  .simulation { position: relative; width: 100%; max-width: 360px; inset: auto; margin: 278px auto 0; padding: 9px }
   .actions { margin-top: 24px; flex-direction: row; align-items: center; gap: 14px }
   .actions .download { font-size: 14px; padding: 0 12px }
   .preview { font-size: 13px }

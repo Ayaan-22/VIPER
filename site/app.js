@@ -23,41 +23,36 @@
     activateTab("linux");
   }
 
-  // Hydrate download links from GitHub Releases when data-github-repo is configured.
-  const repo = document.body.dataset.githubRepo || "";
-  if (!repo || repo === "OWNER/VIPER") {
-    return;
-  }
-
-  const releasesLink = document.getElementById("all-releases-link");
-  if (releasesLink) {
-    releasesLink.href = `https://github.com/${repo}/releases`;
-  }
+  const repo = document.body.dataset.githubRepo;
 
   fetch(`https://api.github.com/repos/${repo}/releases/latest`)
     .then((res) => (res.ok ? res.json() : null))
     .then((release) => {
-      if (!release || !Array.isArray(release.assets)) {
+      if (!release?.tag_name || !Array.isArray(release.assets)) {
         return;
       }
-      const verEl = document.getElementById("release-version");
-      if (verEl && release.tag_name) {
-        verEl.textContent = `Latest release: ${release.tag_name}`;
+      const patterns = {
+        "dl-windows": /^viper-.+-windows-x86_64\.zip$/,
+        "dl-linux": /^viper-.+-linux-x86_64\.tar\.gz$/,
+        "dl-docker": /^viper-.+-docker-bundle\.tar\.gz$/,
+        "dl-wheel": /^viper_nids-.+\.whl$/,
+        "dl-checksums": /^SHA256SUMS\.txt$/,
+      };
+      const downloads = Object.entries(patterns).map(([id, pattern]) => ({
+        id,
+        asset: release.assets.find((asset) => pattern.test(asset.name)),
+      }));
+      // Keep the package links and checksum file on the same release.
+      if (downloads.some(({ asset }) => !asset?.browser_download_url)) {
+        return;
       }
-      const findAsset = (pattern) => release.assets.find((a) => pattern.test(a.name));
-      const mappings = [
-        ["dl-windows", /windows.*\.zip$/i],
-        ["dl-linux", /linux.*\.tar\.gz$/i],
-        ["dl-docker", /docker-bundle\.tar\.gz$/i],
-        ["dl-wheel", /\.whl$/i],
-      ];
-      for (const [id, regex] of mappings) {
-        const asset = findAsset(regex);
-        const el = document.getElementById(id);
-        if (asset && el) {
-          el.href = asset.browser_download_url;
+      for (const { id, asset } of downloads) {
+        document.getElementById(id).href = asset.browser_download_url;
+        if (id === "dl-wheel") {
+          document.getElementById("wheel-filename").textContent = asset.name;
         }
       }
+      document.getElementById("release-version").textContent = `VIPER ${release.tag_name}`;
     })
     .catch(() => {
       // Keep default release fallback links on network/rate-limit errors.

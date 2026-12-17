@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VIPER Vision — Download Center</title>
+  <title>VIPER Vision Download Center</title>
   <link rel="stylesheet" href="styles.css">
 </head>
-<body data-github-repo="OWNER/VIPER">
+<body data-github-repo="Ayaan-22/VIPER">
   <header class="hero">
     <div class="container">
       <div class="badge">VIPER Vision • Network Intrusion Detection</div>
       <h1>Download VIPER</h1>
       <p class="subtitle">
-        Real-time packet capture, scan &amp; flood detection, PCAP forensics, and the VIPER Vision web dashboard—packaged to run on your own machine.
+        Run real-time packet capture, scan &amp; flood detection, PCAP forensics, and the VIPER Vision dashboard on your own machine.
       </p>
       <div class="release-meta">
-        <span id="release-version">Latest release: v2.0.0</span>
+        <span id="release-version">VIPER v2.0.0</span>
         <span class="dot">•</span>
         <a id="all-releases-link" href="https://github.com/Ayaan-22/VIPER/releases" target="_blank" rel="noopener">All Releases &amp; Checksums</a>
       </div>
@@ -37,7 +37,7 @@
             <h2>Windows x64 Standalone Bundle</h2>
             <p>Includes <code>viper.exe</code>, the VIPER Vision dashboard, and example configuration.</p>
           </div>
-          <a class="btn-primary" id="dl-windows" href="https://github.com/Ayaan-22/VIPER/releases/latest">Download .zip</a>
+          <a class="btn-primary" id="dl-windows" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper-2.0.0-windows-x86_64.zip">Download .zip</a>
         </div>
         <div class="reqs">
           <strong>Requirements:</strong> Windows 10/11 (x64), <a href="https://npcap.com/" target="_blank" rel="noopener">Npcap</a> (with WinPcap API-compatible mode), and an Administrator terminal for live capture.
@@ -59,7 +59,7 @@
             <h2>Linux x86_64 Standalone Bundle</h2>
             <p>Includes the <code>viper</code> binary, templates/static assets, and example configuration.</p>
           </div>
-          <a class="btn-primary" id="dl-linux" href="https://github.com/Ayaan-22/VIPER/releases/latest">Download .tar.gz</a>
+          <a class="btn-primary" id="dl-linux" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper-2.0.0-linux-x86_64.tar.gz">Download .tar.gz</a>
         </div>
         <div class="reqs">
           <strong>Requirements:</strong> Linux x86_64 with <code>libpcap</code> installed, plus <code>sudo</code> or <code>CAP_NET_RAW</code> for live packet capture.
@@ -81,9 +81,9 @@ sudo ./viper -i eth0
         <div class="panel-header">
           <div>
             <h2>Docker Compose Release Bundle</h2>
-            <p>Pre-configured <code>docker-compose.yml</code> pulling the signed GHCR container image.</p>
+            <p>Includes a preconfigured <code>docker-compose.yml</code> that pulls the VIPER container image from GHCR.</p>
           </div>
-          <a class="btn-primary" id="dl-docker" href="https://github.com/Ayaan-22/VIPER/releases/latest">Download Bundle (.tar.gz)</a>
+          <a class="btn-primary" id="dl-docker" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper-2.0.0-docker-bundle.tar.gz">Download Bundle (.tar.gz)</a>
         </div>
         <div class="reqs">
           <strong>Requirements:</strong> Docker Engine + Docker Compose v2 (Linux host recommended for live host-network packet capture).
@@ -104,14 +104,14 @@ docker compose up -d</code></pre>
             <h2>Python Package (CLI)</h2>
             <p>Install the <code>viper</code> and <code>viper-dashboard</code> commands into a Python 3.12+ virtual environment.</p>
           </div>
-          <a class="btn-primary" id="dl-wheel" href="https://github.com/Ayaan-22/VIPER/releases/latest">Download Wheel (.whl)</a>
+          <a class="btn-primary" id="dl-wheel" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/viper_nids-2.0.0-py3-none-any.whl">Download Wheel (.whl)</a>
         </div>
         <div class="reqs">
           <strong>Requirements:</strong> Python 3.12 or 3.13, plus Npcap (Windows) or <code>libpcap</code> (Linux/macOS).
         </div>
         <pre><code>python -m venv .venv
-# Activate .venv, then install the wheel or from source:
-pip install viper_nids-2.0.0-py3-none-any.whl
+# Activate .venv, then install the downloaded wheel:
+python -m pip install <span id="wheel-filename">viper_nids-2.0.0-py3-none-any.whl</span>
 
 viper --config config.yaml --dry-run
 viper-dashboard --demo</code></pre>
@@ -121,7 +121,7 @@ viper-dashboard --demo</code></pre>
     <section class="grid">
       <article class="card">
         <h3>Verify Downloads</h3>
-        <p>Every release publishes <code>SHA256SUMS.txt</code>. Verify integrity before running:</p>
+        <p>Download the matching <a id="dl-checksums" href="https://github.com/Ayaan-22/VIPER/releases/download/v2.0.0/SHA256SUMS.txt">SHA256SUMS.txt</a> to verify your package before running it.</p>
         <pre><code># Linux / macOS
 sha256sum -c SHA256SUMS.txt --ignore-missing
 

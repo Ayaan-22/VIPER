@@ -1,23 +1,69 @@
 (() => {
+  const header = document.querySelector("header");
   const explore = document.getElementById("explore");
   const menu = document.getElementById("sections");
+  const mobile = matchMedia("(max-width: 1120px)");
+  const links = [...menu.querySelectorAll(".section-links a")];
+  const targets = links.map(link => document.querySelector(link.hash));
+  const currentSection = document.getElementById("current-section");
+  const indicator = menu.querySelector(".indicator");
+
   function setMenu(open) {
-    menu.hidden = !open;
+    header.classList.toggle("menu-open", open);
+    menu.inert = mobile.matches && !open;
     explore.setAttribute("aria-expanded", open);
+    explore.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
   }
-  explore.onclick = () => setMenu(menu.hidden);
+  explore.onclick = () => setMenu(menu.inert);
   document.addEventListener("click", event => {
-    if (!explore.contains(event.target)) setMenu(false);
+    if (header.classList.contains("menu-open") && !event.target.closest("#explore, #theme")) setMenu(false);
   });
   document.addEventListener("focusin", event => {
-    if (!menu.contains(event.target) && event.target !== explore) setMenu(false);
+    if (header.classList.contains("menu-open") && !header.contains(event.target)) setMenu(false);
   });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !menu.hidden) {
+    if (event.key === "Escape" && header.classList.contains("menu-open")) {
       setMenu(false);
       explore.focus();
     }
   });
+  mobile.addEventListener("change", () => setMenu(false));
+  setMenu(false);
+
+  // Measure again when panels, disclosures or loaded previews move the sections.
+  let active;
+  function updateSection() {
+    const line = header.offsetHeight + Math.min(120, innerHeight * .18);
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const index = atEnd ? links.length - 1 : targets.findLastIndex(target => target.getBoundingClientRect().top <= line);
+    const link = links[Math.max(0, index)];
+    if (link !== active) {
+      active?.removeAttribute("aria-current");
+      link.setAttribute("aria-current", "location");
+      currentSection.textContent = link.textContent;
+      active = link;
+    }
+    if (!mobile.matches) {
+      indicator.style.width = link.offsetWidth + "px";
+      indicator.style.transform = "translateX(" + link.offsetLeft + "px)";
+    }
+    header.classList.toggle("scrolled", scrollY > 8);
+  }
+  let scheduled = false;
+  function scheduleUpdate() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      updateSection();
+    });
+  }
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate);
+  const sizes = new ResizeObserver(scheduleUpdate);
+  sizes.observe(document.querySelector(".section-links"));
+  sizes.observe(document.querySelector("main"));
+  updateSection();
 
   const stages = [...document.querySelectorAll(".stages button")];
   const next = document.getElementById("next-stage");

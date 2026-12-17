@@ -13,22 +13,34 @@
 <body id="top" data-github-repo="Ayaan-22/VIPER">
   <header>
     <nav class="wrap" aria-label="Main">
-      <a class="brand" href="./"><span class="mark">V</span><span>VIPER<small>VISION / SECURITY OPERATIONS</small></span></a>
-      <a class="jump" href="#downloads">Downloads</a>
-      <a class="jump" href="#vision">Dashboard</a>
-      <a href="https://github.com/Ayaan-22/VIPER#readme" aria-label="Documentation"><svg aria-hidden="true"><use href="icons.svg#book-open"></use></svg><span>Documentation</span></a>
-      <a href="https://github.com/Ayaan-22/VIPER" aria-label="GitHub"><svg aria-hidden="true"><use href="icons.svg#github"></use></svg><span>GitHub</span><svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
-      <button id="explore" aria-expanded="false" aria-controls="sections" aria-label="Explore sections"><svg aria-hidden="true"><use href="icons.svg#menu"></use></svg><span>Explore</span></button>
-      <div id="sections" hidden>
-        <a href="#downloads">Downloads</a>
-        <a href="#vision">Dashboard</a>
-        <a href="#how">How VIPER works</a>
-        <a href="#architecture">Detection architecture</a>
-        <a href="#features">Features</a>
-        <a href="#faq">FAQs</a>
-      </div>
+      <a class="brand" href="#top" aria-label="VIPER home">
+        <span class="mark">V</span>
+        <span>VIPER<small>VISION / SECURITY OPERATIONS</small><span id="current-section">Overview</span></span>
+      </a>
+      <a class="quick-download" href="#downloads"><svg aria-hidden="true"><use href="icons.svg#download"></use></svg> Downloads</a>
       <button id="theme" aria-label="Switch to light mode"><svg aria-hidden="true"><use href="icons.svg#sun"></use></svg><svg aria-hidden="true"><use href="icons.svg#moon"></use></svg></button>
+      <button id="explore" aria-expanded="false" aria-controls="sections" aria-label="Open navigation">
+        <span></span><span></span><span></span>
+      </button>
+      <div id="sections">
+        <div class="section-links">
+          <a href="#top" aria-current="location"><svg aria-hidden="true"><use href="icons.svg#activity"></use></svg>Overview</a>
+          <a href="#downloads"><svg aria-hidden="true"><use href="icons.svg#download"></use></svg>Downloads</a>
+          <a href="#vision"><svg aria-hidden="true"><use href="icons.svg#chart-no-axes-combined"></use></svg>Dashboard</a>
+          <a href="#how"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg>How it works</a>
+          <a href="#architecture"><svg aria-hidden="true"><use href="icons.svg#settings-2"></use></svg>Architecture</a>
+          <a href="#features"><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg>Features</a>
+          <a href="#faq"><svg aria-hidden="true"><use href="icons.svg#book-open"></use></svg>FAQs</a>
+          <span class="indicator" aria-hidden="true"></span>
+        </div>
+        <div class="resources">
+          <a href="https://github.com/Ayaan-22/VIPER#readme" aria-label="Documentation" title="Documentation"><svg aria-hidden="true"><use href="icons.svg#book-open"></use></svg><span>Documentation</span></a>
+          <a href="https://github.com/Ayaan-22/VIPER" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="icons.svg#github"></use></svg><span>GitHub</span></a>
+          <a href="https://github.com/Ayaan-22/VIPER/releases" class="mobile-releases"><svg aria-hidden="true"><use href="icons.svg#tag"></use></svg> Releases</a>
+        </div>
+      </div>
     </nav>
+    <div class="nav-shade" aria-hidden="true"></div>
   </header>
   <main>
     <section class="hero">

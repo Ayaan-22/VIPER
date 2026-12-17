@@ -70,3 +70,55 @@ test("settings escape an imported log source value", () => {
   const html = vm.runInContext("settingsView()", context);
   assert.ok(html.includes('value="a&quot; onfocus=&quot;alert(1)"'));
 });
+
+test("hydrateSelects wraps native select with escaped trigger label and syncs updates", () => {
+  const context = runtime();
+  const labelNode = { textContent: "Last <hour>" };
+  const classes = new Set();
+  const attrs = {};
+  const triggerAttrs = {};
+  const trigger = {
+    type: "",
+    className: "",
+    innerHTML: "",
+    setAttribute(k, v) { triggerAttrs[k] = v; },
+    querySelector(sel) { return sel === ".viper-select-label" ? labelNode : null; },
+    focus() {},
+  };
+  const wrapper = {
+    className: "",
+    children: [],
+    appendChild(el) { this.children.push(el); },
+    querySelector(sel) { return sel === ".viper-select-label" ? labelNode : null; },
+  };
+  const select = {
+    id: "timeRange",
+    selectedIndex: 0,
+    options: [{ textContent: "Last <hour>" }, { textContent: "Last 6 hours" }],
+    tabIndex: 0,
+    classList: { add(c) { classes.add(c); } },
+    getAttribute(k) { return k === "aria-label" ? "Alert time range" : null; },
+    setAttribute(k, v) { attrs[k] = v; },
+    closest(sel) { return sel === ".viper-select" && this._wrapped ? wrapper : null; },
+    addEventListener() {},
+    parentNode: {
+      insertBefore(w, s) { s._wrapped = true; },
+    },
+  };
+  context.document.createElement = (tag) => (tag === "div" ? wrapper : trigger);
+  context.fixture = { querySelectorAll: (sel) => (sel === "select" ? [select] : []) };
+  vm.runInContext("hydrateSelects(fixture)", context);
+  assert.equal(wrapper.className, "viper-select");
+  assert.ok(classes.has("viper-select-native"));
+  assert.equal(select.tabIndex, -1);
+  assert.equal(attrs["aria-hidden"], "true");
+  assert.equal(triggerAttrs["aria-label"], "Alert time range");
+  assert.equal(triggerAttrs["aria-haspopup"], "listbox");
+  assert.ok(trigger.innerHTML.includes("Last &lt;hour&gt;"));
+  assert.ok(!trigger.innerHTML.includes("<hour>"));
+
+  select.selectedIndex = 1;
+  context.targetSelect = select;
+  vm.runInContext("syncSelect(targetSelect)", context);
+  assert.equal(labelNode.textContent, "Last 6 hours");
+});

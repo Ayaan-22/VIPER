@@ -42,6 +42,8 @@ const paths = {
   check: '<path d="m5 12 4 4L20 5"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
   shield: '<path d="m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6l9-4Z"/><path d="m8 12 3 3 5-6"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>',
+  moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>',
 };
 function icon(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (paths[name] || paths.info) + "</svg>"; }
 function hydrateIcons(root = document) { root.querySelectorAll("[data-icon]").forEach((element) => { if (element.matches("nav a")) element.insertAdjacentHTML("afterbegin", icon(element.dataset.icon)); else element.innerHTML = icon(element.dataset.icon); }); }
@@ -87,13 +89,14 @@ async function refresh() {
       state.minutes = String(snapshot.settings.default_time_range_minutes);
       if (![...$("#timeRange").options].some((option) => option.value === state.minutes)) $("#timeRange").add(new Option("Last " + state.minutes + " minutes", state.minutes));
       $("#timeRange").value = state.minutes;
+      syncSelect($("#timeRange"));
     }
     state.loaded = true;
     applyTheme(snapshot.settings.theme);
     await loadExtra(controller.signal);
     if (state.request !== controller) return;
     updateChrome();
-    const editing = document.activeElement?.closest("#view input, #view select");
+    const editing = document.activeElement?.closest("#view input, #view select, #view .viper-select");
     if (state.route === "/alerts" && editing && $("#alertResults")) {
       $("#alertResults").innerHTML = alertTable(snapshot.alerts.items);
     } else if (!(state.route === "/settings" && (state.dirty || editing)) && !editing) render();
@@ -121,7 +124,28 @@ async function loadExtra(signal) {
   catch (error) { if (error.name === "AbortError") throw error; state.extraError = error.message; state.extra = []; }
 }
 function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : theme || "dark";
+  const resolved = theme === "system" ? (typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : theme || "dark";
+  document.documentElement.dataset.theme = resolved;
+  try { localStorage.setItem("viper_theme", theme || "dark"); } catch {}
+  const toggle = $("#themeToggle");
+  if (toggle) {
+    const isLight = resolved === "light";
+    toggle.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to light mode");
+    toggle.setAttribute("title", isLight ? "Switch to dark mode" : "Switch to light mode");
+    const holder = toggle.querySelector("[data-icon]");
+    if (holder) holder.innerHTML = icon(isLight ? "moon" : "sun");
+  }
+}
+async function toggleTheme() {
+  const current = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  const next = current === "light" ? "dark" : "light";
+  applyTheme(next);
+  if (state.snapshot?.settings) state.snapshot.settings.theme = next;
+  if (state.route === "/settings" && !state.dirty) render();
+  try {
+    const saved = await api("/api/settings", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ theme: next }) });
+    if (state.snapshot) state.snapshot.settings = saved;
+  } catch {}
 }
 function updateChrome() {
   const status = state.snapshot.status;
@@ -183,7 +207,8 @@ function trafficChart() {
   const line = coords.map((p) => p.map((n) => n.toFixed(2)).join(",")).join(" ");
   const lines = [0, .25, .5, .75, 1].map((v) => '<line class="grid-line" x1="45" x2="650" y1="' + (155 - v * 135) + '" y2="' + (155 - v * 135) + '"/><text x="34" y="' + (159 - v * 135) + '" text-anchor="end">' + escapeHtml(new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(max * v)) + "</text>").join("");
   const labels = [0, .25, .5, .75, 1].map((v) => { const index = Math.round(v * (data.length - 1)); return '<text x="' + (45 + v * 605) + '" y="178" text-anchor="middle">' + escapeHtml(shortTime(data[index].timestamp)) + "</text>"; }).join("");
-  return '<svg class="chart" viewBox="0 0 680 190" role="img" aria-label="Measured processed packets per second">' + lines + '<polygon class="area" points="45,155 ' + line + ' 650,155"/><polyline class="line" points="' + line + '"/>' + labels + "</svg>";
+  const last = coords[coords.length - 1];
+  return '<svg class="chart" viewBox="0 0 680 190" role="img" aria-label="Measured processed packets per second"><defs><linearGradient id="viperAreaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--accent)" stop-opacity="0.24"/><stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>' + lines + '<polygon class="area" points="45,155 ' + line + ' 650,155"/><polyline class="line" points="' + line + '"/><circle class="chart-dot" cx="' + last[0].toFixed(2) + '" cy="' + last[1].toFixed(2) + '" r="3.5"/>' + labels + "</svg>";
 }
 function trafficPanel() {
   const summary = state.snapshot.metrics.summary;
@@ -274,6 +299,53 @@ function settingsView() {
 function aboutView() {
   return '<section class="panel"><div class="prose"><span class="pill success">VIPER VISION 2.0</span><h2 style="margin-top:16px">A workspace for defensible investigation.</h2><p>VIPER combines a passive packet sensor, bounded detection heuristics, indexed event history, and an evidence-focused dashboard. Its alerts are investigation signals that require validation.</p><h3>Detection coverage</h3><ul><li>IPv4 and IPv6 SYN, UDP, and ICMP volume heuristics.</li><li>Same-target multi-port probes and many-target service sweeps.</li><li>Repeated service connection attempts with SYN retransmission deduplication.</li><li>A bounded rolling statistical baseline for size and inter-arrival anomalies.</li></ul><h3>Evidence you can distinguish</h3><p>Packet totals and protocol shares come from measured sensor counters. Host rankings use alert counts. Unknown values remain unknown. Connection attempts do not establish failed authentication. Flood destination context identifies the packet crossing a per-source threshold.</p><h3>Operational boundaries</h3><p>A passive sensor sees traffic exposed to its selected interface. Encrypted application content, full stream reassembly, distributed correlation, and authentication outcomes require additional sources. Capture and processing loss are reported separately. Demo data is explicitly labeled.</p><h3>Deployment</h3><p>Use a configured API key and a TLS reverse proxy for shared access. Keep the sensor and dashboard storage persistent and follow the deployment and acceptance runbooks in the repository. Only capture traffic on networks you are authorized to monitor.</p></div></section>';
 }
+function selectLabel(select) {
+  return select?.options?.[select.selectedIndex]?.textContent || select?.options?.[0]?.textContent || "";
+}
+let activeSelect = null;
+function closeSelectMenu(restoreFocus = false) {
+  if (!activeSelect) return;
+  const { wrapper, trigger, menu } = activeSelect;
+  activeSelect = null;
+  wrapper?.classList?.remove("open");
+  trigger?.setAttribute("aria-expanded", "false");
+  menu?.remove();
+  if (restoreFocus && trigger?.isConnected) trigger.focus();
+}
+function syncSelect(select) {
+  const wrapper = select?.closest?.(".viper-select");
+  if (!wrapper) return;
+  const label = wrapper.querySelector(".viper-select-label");
+  if (label) label.textContent = selectLabel(select);
+  if (activeSelect?.select === select) closeSelectMenu(false);
+}
+function hydrateSelects(root = document) {
+  if (!root?.querySelectorAll) return;
+  if (activeSelect && !activeSelect.wrapper.isConnected) closeSelectMenu(false);
+  root.querySelectorAll("select").forEach((select) => {
+    if (select.closest(".viper-select")) { syncSelect(select); return; }
+    const wrapper = document.createElement("div");
+    wrapper.className = "viper-select";
+    const forLabel = select.id && document.querySelector('label[for="' + select.id.replace(/"/g, '\\"') + '"]')?.textContent?.trim();
+    const parentLabel = select.closest("label")?.childNodes?.[0]?.textContent?.trim();
+    const ariaLabel = select.getAttribute("aria-label") || forLabel || parentLabel || "";
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "viper-select-trigger";
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-expanded", "false");
+    if (ariaLabel) trigger.setAttribute("aria-label", ariaLabel);
+    trigger.innerHTML = '<span class="viper-select-label">' + escapeHtml(selectLabel(select)) + '</span><svg class="viper-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    select.parentNode.insertBefore(wrapper, select);
+    wrapper.appendChild(select);
+    wrapper.appendChild(trigger);
+    select.classList.add("viper-select-native");
+    select.tabIndex = -1;
+    select.setAttribute("aria-hidden", "true");
+    select.addEventListener("focus", () => trigger.focus());
+    select.addEventListener("change", () => syncSelect(select));
+  });
+}
 function render() {
   const [title, description, eyebrow] = routes[state.route];
   $("#pageTitle").textContent = title; $("#pageDescription").textContent = description; $("#pageEyebrow").textContent = eyebrow;
@@ -288,7 +360,9 @@ function render() {
     "/protocols": protocolPanel, "/port-scans": scansView, "/connections": connectionsView, "/timeline": timelineView,
     "/reports": () => filesView("reports"), "/captures": () => filesView("captures"), "/settings": settingsView, "/about": aboutView,
   };
+  closeSelectMenu(false);
   $("#view").innerHTML = views[state.route]();
+  hydrateSelects($("#view"));
 }
 function openAlert(id, trigger) {
   const alert = state.snapshot.alerts.items.find((a) => a.alert_id === id);
@@ -324,7 +398,62 @@ async function generateReport(button) {
   catch (error) { toast(error.message, true); }
   finally { button.disabled = false; }
 }
+function positionSelectMenu(trigger, menu) {
+  const rect = trigger.getBoundingClientRect(), gap = 6, vw = window.innerWidth, vh = window.innerHeight;
+  const minW = Math.max(rect.width, 160);
+  menu.style.minWidth = minW + "px";
+  menu.style.maxWidth = Math.max(minW, Math.min(320, vw - 16)) + "px";
+  const mRect = menu.getBoundingClientRect();
+  const spaceBelow = vh - rect.bottom - gap, spaceAbove = rect.top - gap;
+  const top = spaceBelow >= mRect.height || spaceBelow >= spaceAbove ? rect.bottom + gap : Math.max(8, rect.top - gap - mRect.height);
+  const left = Math.max(8, Math.min(rect.left, vw - mRect.width - 8));
+  menu.style.top = top + "px";
+  menu.style.left = left + "px";
+}
+function setSelectActive(index) {
+  if (!activeSelect) return;
+  const options = [...activeSelect.menu.querySelectorAll(".viper-select-option:not(:disabled)")];
+  if (!options.length) return;
+  const clamped = Math.max(0, Math.min(index, options.length - 1));
+  activeSelect.activeIndex = clamped;
+  options.forEach((btn, i) => btn.classList.toggle("active", i === clamped));
+  options[clamped].scrollIntoView({ block: "nearest" });
+}
+function commitSelectOption(select, value) {
+  const changed = select.value !== value;
+  select.value = value;
+  syncSelect(select);
+  closeSelectMenu(true);
+  if (changed) select.dispatchEvent(new Event("change", { bubbles: true }));
+}
+function openSelectMenu(wrapper) {
+  if (activeSelect?.wrapper === wrapper) { closeSelectMenu(false); return; }
+  closeSelectMenu(false);
+  const select = wrapper.querySelector("select"), trigger = wrapper.querySelector(".viper-select-trigger");
+  if (!select || !trigger) return;
+  const menu = document.createElement("div");
+  menu.className = "viper-select-menu";
+  menu.setAttribute("role", "listbox");
+  if (trigger.getAttribute("aria-label")) menu.setAttribute("aria-label", trigger.getAttribute("aria-label"));
+  const checkSvg = '<svg class="viper-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L20 5"/></svg>';
+  menu.innerHTML = [...select.options].map((opt, idx) => {
+    const selected = idx === select.selectedIndex;
+    return '<button type="button" class="viper-select-option" role="option" data-value="' + escapeHtml(opt.value) + '" aria-selected="' + selected + '"' + (opt.disabled ? " disabled" : "") + '><span>' + escapeHtml(opt.textContent) + "</span>" + (selected ? checkSvg : "") + "</button>";
+  }).join("");
+  document.body.appendChild(menu);
+  wrapper.classList.add("open");
+  trigger.setAttribute("aria-expanded", "true");
+  const enabledIdx = [...select.options].filter((o) => !o.disabled).findIndex((o) => o.selected);
+  activeSelect = { wrapper, select, trigger, menu, activeIndex: Math.max(0, enabledIdx) };
+  positionSelectMenu(trigger, menu);
+  setSelectActive(activeSelect.activeIndex);
+}
 document.addEventListener("click", (event) => {
+  const selectTrigger = event.target.closest(".viper-select-trigger");
+  if (selectTrigger) { event.preventDefault(); event.stopPropagation(); openSelectMenu(selectTrigger.closest(".viper-select")); return; }
+  const selectOption = event.target.closest(".viper-select-option");
+  if (selectOption && activeSelect) { event.preventDefault(); event.stopPropagation(); if (!selectOption.disabled) commitSelectOption(activeSelect.select, selectOption.dataset.value); return; }
+  if (activeSelect && !event.target.closest(".viper-select-menu")) closeSelectMenu(false);
   const link = event.target.closest("a[data-route]");
   if (link && !event.ctrlKey && !event.metaKey) { event.preventDefault(); navigate(link.dataset.route); return; }
   const alert = event.target.closest("[data-alert]");
@@ -365,12 +494,41 @@ $("#view").addEventListener("submit", async (event) => {
   finally { button.disabled = false; }
 });
 $("#refreshButton").addEventListener("click", () => refresh());
+$("#themeToggle")?.addEventListener("click", () => toggleTheme());
 $("#pauseFeed").addEventListener("click", () => { state.paused = !state.paused; clearTimeout(state.timer); if (!state.paused) refresh(); if (state.snapshot) updateChrome(); });
 $("#timeRange").addEventListener("change", (event) => { state.minutes = event.target.value; state.offset = 0; refresh(); });
 $("#menuToggle").addEventListener("click", () => { const open = $("#sidebar").classList.toggle("open"); $("#menuToggle").setAttribute("aria-expanded", String(open)); syncNavigationAccessibility(); });
 $("#closeDrawer").addEventListener("click", closeDrawer);
 $("#drawerBackdrop").addEventListener("click", closeDrawer);
 document.addEventListener("keydown", (event) => {
+  if (activeSelect) {
+    const options = [...activeSelect.menu.querySelectorAll(".viper-select-option:not(:disabled)")];
+    if (event.key === "Escape") { event.preventDefault(); closeSelectMenu(true); return; }
+    if (event.key === "Tab") { closeSelectMenu(false); return; }
+    if (event.key === "ArrowDown") { event.preventDefault(); setSelectActive(activeSelect.activeIndex + 1); return; }
+    if (event.key === "ArrowUp") { event.preventDefault(); setSelectActive(activeSelect.activeIndex - 1); return; }
+    if (event.key === "Home") { event.preventDefault(); setSelectActive(0); return; }
+    if (event.key === "End") { event.preventDefault(); setSelectActive(options.length - 1); return; }
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      const target = options[activeSelect.activeIndex];
+      if (target) commitSelectOption(activeSelect.select, target.dataset.value);
+      return;
+    }
+    if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const ch = event.key.toLowerCase();
+      const match = options.findIndex((opt, i) => i > activeSelect.activeIndex && opt.textContent.trim().toLowerCase().startsWith(ch));
+      const wrap = match !== -1 ? match : options.findIndex((opt) => opt.textContent.trim().toLowerCase().startsWith(ch));
+      if (wrap !== -1) setSelectActive(wrap);
+      return;
+    }
+  }
+  const focusedTrigger = document.activeElement?.classList?.contains("viper-select-trigger") ? document.activeElement : null;
+  if (focusedTrigger && ["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) {
+    event.preventDefault();
+    openSelectMenu(focusedTrigger.closest(".viper-select"));
+    return;
+  }
   if ($("#detailDrawer").hidden) return;
   if (event.key === "Escape") closeDrawer();
   if (event.key === "Tab") {
@@ -381,6 +539,8 @@ document.addEventListener("keydown", (event) => {
 window.addEventListener("popstate", () => navigate(location.pathname, false));
 window.addEventListener("beforeunload", (event) => { if (state.dirty) { event.preventDefault(); event.returnValue = ""; } });
 setInterval(() => { $("#clock").textContent = new Date().toLocaleDateString([], { month: "short", day: "numeric" }) + " · " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }, 1000);
-window.addEventListener("resize", syncNavigationAccessibility);
-hydrateIcons(); syncNavigationAccessibility(); render(); refresh();
+window.addEventListener("resize", () => { syncNavigationAccessibility(); closeSelectMenu(false); });
+window.addEventListener("scroll", (event) => { if (activeSelect && !event.target?.closest?.(".viper-select-menu")) closeSelectMenu(false); }, true);
+try { const savedTheme = localStorage.getItem("viper_theme"); if (savedTheme) applyTheme(savedTheme); } catch {}
+hydrateIcons(); hydrateSelects(); syncNavigationAccessibility(); render(); refresh();
 

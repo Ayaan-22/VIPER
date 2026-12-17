@@ -47,7 +47,7 @@ jobs:
           docker push "${{ steps.meta.outputs.image }}:latest"
       - name: Build Docker release bundle
         run: python tools/build_release.py --target docker --version "${{ steps.meta.outputs.version }}" --image "${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449a92b488c9f5a76b231 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: release-docker
           path: |
@@ -79,7 +79,7 @@ jobs:
       - run: python -m pip install pyinstaller
       - name: Build standalone binary bundle
         run: python tools/build_release.py --target binary --version "${{ steps.meta.outputs.version }}"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449a92b488c9f5a76b231 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: release-binary-${{ matrix.os }}
           path: |
@@ -95,7 +95,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install build
       - run: python -m build --outdir dist/release
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449a92b488c9f5a76b231 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: release-python
           path: |

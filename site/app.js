@@ -320,6 +320,7 @@
       }
       updateDownload();
       document.getElementById("release-version").textContent = `${release.tag_name}`;
+      document.querySelector("#footer-version span").textContent = release.tag_name;
     })
     .catch(() => {
       // Keep default release fallback links on network/rate-limit errors.

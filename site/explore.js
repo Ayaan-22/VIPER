@@ -172,7 +172,7 @@
       .section-title, .packages, #verify, .tour > .eyebrow, .tour-heading,
       .views, .preview-stage, .sandbox, .learn > .eyebrow, .learn > h2, .learn > p,
       .flow-heading, .journey, .lab, .builder, .feature-card, .history-heading, .archive,
-      .guides, .faq-heading, .faq-layout, .footer-grid
+      .guides, .faq-heading, .faq-layout, .footer-head, .link-group, .footer-base
     `).forEach(element => entrances.observe(element));
   }
   const last = stages.length - 1;

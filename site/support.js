@@ -155,6 +155,7 @@
     list.scrollTop = 0;
   }
   get("commands").onclick = openPalette;
+  get("footer-commands").onclick = openPalette;
   get("close-palette").onclick = () => palette.close();
   query.oninput = filterCommands;
   document.addEventListener("keydown", e => {

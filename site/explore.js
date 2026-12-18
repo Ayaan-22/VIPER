@@ -7,6 +7,24 @@
   const targets = links.map(link => document.querySelector(link.hash));
   const currentSection = document.getElementById("current-section");
   const indicator = menu.querySelector(".indicator");
+  const progress = header.querySelector(".scroll-progress");
+  const loader = document.querySelector(".loader");
+  const introEvents = new AbortController();
+  function finishIntro(event) {
+    if (event?.type !== "animationend") document.documentElement.classList.remove("intro");
+    loader.remove();
+    introEvents.abort();
+  }
+  if (getComputedStyle(loader).display === "none" || scrollY > 0) {
+    finishIntro();
+  } else {
+    loader.onanimationend = event => {
+      if (event.target === loader) finishIntro(event);
+    };
+    for (const type of ["scroll", "pointerdown", "keydown", "pagehide"]) {
+      window.addEventListener(type, finishIntro, { passive: true, signal: introEvents.signal });
+    }
+  }
 
   function setMenu(open) {
     header.classList.toggle("menu-open", open);
@@ -34,7 +52,9 @@
   let active;
   function updateSection() {
     const line = header.offsetHeight + Math.min(120, innerHeight * .18);
-    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    const distance = document.documentElement.scrollHeight - innerHeight;
+    const atEnd = scrollY >= distance - 2;
+    const fraction = atEnd ? 1 : Math.max(0, scrollY / distance);
     const index = atEnd ? links.length - 1 : targets.findLastIndex(target => target.getBoundingClientRect().top <= line);
     const link = links[Math.max(0, index)];
     if (link !== active) {
@@ -48,6 +68,7 @@
       indicator.style.transform = "translateX(" + link.offsetLeft + "px)";
     }
     header.classList.toggle("scrolled", scrollY > 8);
+    progress.style.transform = "scaleX(" + fraction + ")";
   }
   let scheduled = false;
   function scheduleUpdate() {
@@ -63,6 +84,8 @@
   const sizes = new ResizeObserver(scheduleUpdate);
   sizes.observe(document.querySelector(".section-links"));
   sizes.observe(document.querySelector("main"));
+  sizes.observe(document.querySelector("footer"));
+  window.addEventListener("pageshow", scheduleUpdate);
   updateSection();
 
   const journey = document.querySelector(".journey");
@@ -73,6 +96,32 @@
   const play = document.getElementById("play-tour");
   const motion = document.getElementById("motion-toggle");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  // Keep content visible by default. Stagger only elements entering together.
+  if (!reduced.matches && "IntersectionObserver" in window) {
+    function clearEntrance(event) {
+      if (event.animationName !== "settle") return;
+      event.target.classList.remove("arriving");
+      event.target.style.removeProperty("--stagger");
+    }
+    document.addEventListener("animationend", clearEntrance);
+    document.addEventListener("animationcancel", clearEntrance);
+    const entrances = new IntersectionObserver(entries => {
+      let delay = 0;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entrances.unobserve(entry.target);
+        if (entry.boundingClientRect.top < header.offsetHeight || reduced.matches) continue;
+        entry.target.style.setProperty("--stagger", Math.min(delay, 180) + "ms");
+        entry.target.classList.add("arriving");
+        delay += 60;
+      }
+    });
+    document.querySelectorAll(`
+      .section-title, .packages, #verify, .tour > .eyebrow, .tour-heading,
+      .views, .preview-stage, .learn > .eyebrow, .learn > h2, .learn > p,
+      .flow-heading, .journey, .lab, .feature-card, .faq-heading, .faq-layout, .footer-grid
+    `).forEach(element => entrances.observe(element));
+  }
   const last = stages.length - 1;
   let current = 0;
   let timer;

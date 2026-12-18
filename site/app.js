@@ -11,11 +11,7 @@
     document.documentElement.dataset.theme = value;
     theme.setAttribute("aria-label", "Switch to " + (value === "light" ? "dark" : "light") + " mode");
   }
-  try {
-    setTheme(localStorage.getItem("viper-download-theme") || "dark");
-  } catch {
-    setTheme("dark");
-  }
+  setTheme(document.documentElement.dataset.theme || "dark");
   theme.onclick = () => {
     const value = document.documentElement.dataset.theme === "light" ? "dark" : "light";
     setTheme(value);

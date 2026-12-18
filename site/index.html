@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Download VIPER Vision</title>
   <link rel="icon" href="viper.svg">
+  <script>
+    // Apply the saved palette before the first paint, including the intro.
+    try {
+      document.documentElement.dataset.theme = localStorage.getItem("viper-download-theme") || "dark";
+    } catch {
+      document.documentElement.dataset.theme = "dark";
+    }
+    if (!location.hash && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+      document.documentElement.classList.add("intro");
+    }
+  </script>
   <link rel="stylesheet" href="styles.css">
   <script defer src="app.js"></script>
   <script defer src="terrain.js"></script>
@@ -13,7 +24,14 @@
   <script defer src="features.js"></script>
 </head>
 <body id="top" data-github-repo="Ayaan-22/VIPER">
+  <div class="loader" aria-hidden="true">
+    <div class="loader-orbit">
+      <div class="loader-shield"><span></span><b></b></div>
+    </div>
+    <div class="loader-wordmark">VIPER</div>
+  </div>
   <header>
+    <div class="scroll-progress" aria-hidden="true"></div>
     <nav class="wrap" aria-label="Main">
       <a class="brand" href="#top" aria-label="VIPER home">
         <span class="mark">V</span>

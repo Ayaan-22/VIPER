@@ -37,7 +37,7 @@ window.createViperTopology = function (root, cases, inspect, pause) {
     return { name, ip, description, button };
   });
   const initial = -.42;
-  let width, height, palette, active = -1, selected = null;
+  let width, height, palette, active = -1, selected = null, observing = false;
   let angle = initial, goal = initial, rotating = !reduced.matches;
   let running = false, onscreen = false, speed = 1, phase = 0, rate = 0;
   let frame, previous = 0, drag;
@@ -48,9 +48,9 @@ window.createViperTopology = function (root, cases, inspect, pause) {
     const title = document.createElement("b");
     const address = document.createElement("code");
     const note = document.createElement("p");
-    title.textContent = device?.name ?? (alert ? alert.name : "Routine traffic");
+    title.textContent = device?.name ?? (observing ? "Route under review" : alert?.name ?? "Routine traffic");
     address.textContent = device?.ip ?? (alert ? alert.source + " → " + alert.target : "7 devices · 6 links");
-    note.textContent = device?.description ?? (alert ? alert.rule : "Select a device to pause the replay and inspect its activity. Drag the map to rotate.");
+    note.textContent = device?.description ?? (observing ? alert.events[0][1] : alert?.rule ?? "Select a device to pause the replay and inspect its activity. Drag the map to rotate.");
     details.replaceChildren(title, address, note);
     clear.hidden = !device;
     links.replaceChildren();
@@ -65,7 +65,7 @@ window.createViperTopology = function (root, cases, inspect, pause) {
     devices.forEach(({ button, ip }, i) => {
       button.setAttribute("aria-pressed", i === selected);
       const involved = alert && (ip === alert.source || ip === targets[active] || i === 0);
-      button.dataset.risk = involved ? alert.level : "";
+      button.dataset.risk = involved ? (observing ? "Observed" : alert.level) : "";
     });
     if (!reduced.matches) details.animate([{ opacity: .45, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], {duration: 260});
   }
@@ -208,7 +208,7 @@ window.createViperTopology = function (root, cases, inspect, pause) {
     canvas.height = height * ratio;
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     const css = getComputedStyle(space);
-    palette = {normal:css.getPropertyValue("--accent"), High:css.getPropertyValue("--warn"),
+    palette = {normal:css.getPropertyValue("--accent"), Observed:css.getPropertyValue("--observed"), High:css.getPropertyValue("--warn"),
       Critical:css.getPropertyValue("--critical"), line:css.getPropertyValue("--line")};
     draw();
   }
@@ -228,12 +228,15 @@ window.createViperTopology = function (root, cases, inspect, pause) {
       selected = null;
       describe();
     },
-    update(t, sample) {
+    update(t, sample, scenario, stage) {
       rate = sample.total;
       phase = t;
-      const index = cases.findIndex(item => t >= item.time && t < item.time + 4);
-      if (active !== index) {
+      const index = scenario < 0 ? cases.findIndex(item => t >= item.time && t < item.time + 4)
+        : stage === 0 ? -1 : scenario;
+      const beforeAlert = scenario >= 0 && stage === 1;
+      if (active !== index || observing !== beforeAlert) {
         active = index;
+        observing = beforeAlert;
         describe();
       }
       draw();

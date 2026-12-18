@@ -363,8 +363,22 @@ shasum -a 256 viper*</code></pre>
     <section class="wrap learn" id="playground">
       <div class="eyebrow"><svg aria-hidden="true"><use href="icons.svg#activity"></use></svg>VIPER Vision / Simulated data</div>
       <h2>VIPER Playground</h2>
-      <p>Replay one minute of network traffic. Select an alert, review the evidence and decide what needs attention. Everything runs in your browser.</p>
+      <p>Replay a minute of simulated traffic or investigate one incident at a time. Follow the route, check the evidence and decide whether to escalate.</p>
       <div class="sandbox">
+        <div class="scenario-panel">
+          <h3>Attack replay simulator <span>Simulated · Browser only</span></h3>
+          <div class="scenario-options" role="group" aria-label="Replay scenario">
+            <button aria-pressed="true"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg>Full replay</button>
+            <button aria-pressed="false"><svg aria-hidden="true"><use href="icons.svg#radio"></use></svg>Port scan</button>
+            <button aria-pressed="false"><svg aria-hidden="true"><use href="icons.svg#activity"></use></svg>UDP flood</button>
+            <button aria-pressed="false"><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg>SSH attempts</button>
+          </div>
+          <div id="incident-track" role="group" aria-label="Incident timeline"></div>
+          <div class="incident-guide">
+            <p id="incident-note"></p>
+            <button id="incident-next"><span>Next stage</span><svg aria-hidden="true"><use href="icons.svg#arrow-right"></use></svg></button>
+          </div>
+        </div>
         <div class="replay-head">
           <div><b>Traffic replay</b><span id="replay-time"></span></div>
           <div>
@@ -389,7 +403,7 @@ shasum -a 256 viper*</code></pre>
               <div id="map-space" role="group" aria-label="Simulated network devices">
                 <canvas aria-hidden="true"></canvas>
               </div>
-              <div class="map-key"><span>Traffic</span><span>High</span><span>Critical</span></div>
+              <div class="map-key"><span>Traffic</span><span>High</span><span>Critical</span><span>Observed</span></div>
             </div>
             <div class="map-info">
               <h3>Simulated network</h3>

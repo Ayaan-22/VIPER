@@ -22,6 +22,7 @@
   <script defer src="terrain.js"></script>
   <script defer src="explore.js"></script>
   <script defer src="tour.js"></script>
+  <script defer src="topology.js"></script>
   <script defer src="playground.js"></script>
   <script defer src="features.js"></script>
 </head>
@@ -374,34 +375,58 @@ shasum -a 256 viper*</code></pre>
             <button id="replay-reset" title="Reset replay and decisions" aria-label="Reset replay and decisions"><svg aria-hidden="true"><use href="icons.svg#rotate-ccw"></use></svg></button>
           </div>
         </div>
-        <div class="replay-charts">
-          <div class="replay-traffic">
-            <h3>Packet rate <span id="replay-rate"></span></h3>
-            <div class="replay-plot">
-              <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="replay-fill" x2="0" y2="1">
-                    <stop stop-color="currentColor" stop-opacity=".5"/>
-                    <stop offset="1" stop-color="currentColor" stop-opacity=".02"/>
-                  </linearGradient>
-                  <clipPath id="replay-clip"><rect width="0" height="120"/></clipPath>
-                </defs>
-                <path id="replay-line" fill="none" stroke="currentColor" stroke-width="2" opacity=".4"/>
-                <g clip-path="url(#replay-clip)">
-                  <path id="replay-area" fill="url(#replay-fill)"/>
-                  <use href="#replay-line" opacity="1"/>
-                </g>
-              </svg>
-              <div class="replay-cursor"></div>
+        <div class="replay-visuals">
+          <div class="network-map">
+            <div class="map-stage">
+              <div class="map-tools">
+                <h3>Network topology</h3>
+                <div>
+                  <button id="map-left" aria-label="Rotate left" title="Rotate left"><svg aria-hidden="true"><use href="icons.svg#arrow-left"></use></svg></button>
+                  <button id="map-spin" aria-pressed="true">Auto rotate</button>
+                  <button id="map-right" aria-label="Rotate right" title="Rotate right"><svg aria-hidden="true"><use href="icons.svg#arrow-right"></use></svg></button>
+                </div>
+              </div>
+              <div id="map-space" role="group" aria-label="Simulated network devices">
+                <canvas aria-hidden="true"></canvas>
+              </div>
+              <div class="map-key"><span>Traffic</span><span>High</span><span>Critical</span></div>
             </div>
-            <input id="replay-seek" type="range" min="0" max="60" value="0" aria-label="Seek traffic replay">
-            <div class="replay-axis"><span>00:00</span><span>00:30</span><span>01:00</span></div>
+            <div class="map-info">
+              <h3>Simulated network</h3>
+              <div id="map-details" aria-live="polite"></div>
+              <div id="map-links"></div>
+              <button id="map-clear" hidden>Back to overview</button>
+            </div>
           </div>
-          <div class="replay-mix">
-            <h3>Packets by protocol</h3>
-            <div>TCP <b></b><i></i></div>
-            <div>UDP <b></b><i></i></div>
-            <div>ICMP <b></b><i></i></div>
+          <div class="replay-charts">
+            <div class="replay-traffic">
+              <h3>Packet rate <span id="replay-rate"></span></h3>
+              <div class="replay-plot">
+                <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="replay-fill" x2="0" y2="1">
+                      <stop stop-color="currentColor" stop-opacity=".5"/>
+                      <stop offset="1" stop-color="currentColor" stop-opacity=".02"/>
+                    </linearGradient>
+                    <clipPath id="replay-clip"><rect width="0" height="120"/></clipPath>
+                  </defs>
+                  <path id="replay-line" fill="none" stroke="currentColor" stroke-width="2" opacity=".4"/>
+                  <g clip-path="url(#replay-clip)">
+                    <path id="replay-area" fill="url(#replay-fill)"/>
+                    <use href="#replay-line" opacity="1"/>
+                  </g>
+                </svg>
+                <div class="replay-cursor"></div>
+              </div>
+              <input id="replay-seek" type="range" min="0" max="60" value="0" aria-label="Seek traffic replay">
+              <div class="replay-axis"><span>00:00</span><span>00:30</span><span>01:00</span></div>
+            </div>
+            <div class="replay-mix">
+              <h3>Packets by protocol</h3>
+              <div>TCP <b></b><i></i></div>
+              <div>UDP <b></b><i></i></div>
+              <div>ICMP <b></b><i></i></div>
+            </div>
           </div>
         </div>
         <div class="replay-review">
@@ -415,7 +440,10 @@ shasum -a 256 viper*</code></pre>
             <div id="case-route"></div>
             <p id="case-rule"></p>
             <p id="case-context"></p>
-            <button id="case-events" aria-expanded="false" aria-controls="case-sequence">Related events <svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="case-tools">
+              <button id="case-events" aria-expanded="false" aria-controls="case-sequence">Related events <svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+              <button id="case-route-view"><svg aria-hidden="true"><use href="icons.svg#radio"></use></svg>View route</button>
+            </div>
             <div id="case-sequence" inert><ol></ol></div>
             <div class="case-actions" role="group" aria-label="Your assessment">
               <button>Expected activity</button><button>Escalate</button>

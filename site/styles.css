@@ -1904,7 +1904,9 @@ footer .brand { gap: 12px }
 .replay-charts > div, .replay-review > div { padding: clamp(18px,2vw,26px); min-width: 0 }
 .replay-mix, .replay-case { border-left: 1px solid var(--line) }
 .replay-charts { background: var(--bg) }
-#case-events { color: var(--accent); font-size: 14px; font-weight: 600; min-height: 36px }
+.case-tools { display: flex; gap: 4px 18px; flex-wrap: wrap }
+.case-tools button { color: var(--accent); font-size: 14px; font-weight: 600; min-height: 36px }
+.case-tools button:hover { text-decoration: underline }
 #case-events svg { transition: transform .3s }
 #case-events[aria-expanded=true] svg { transform: rotate(180deg) }
 #case-sequence { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .32s ease }
@@ -2005,3 +2007,79 @@ footer .brand { gap: 12px }
   .replay-head > div { width: 100% }
   .case-actions button { padding: 8px; font-size: 13px }
 }
+
+/* Playground network */
+.network-map { display: grid; grid-template-columns: 2fr 1fr; border-top: 1px solid var(--line) }
+.map-stage { min-width: 0; background: radial-gradient(ellipse at center,var(--tint),transparent 72%),var(--bg) }
+.map-tools, .map-tools div, .map-key, .map-key span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.map-tools { justify-content: space-between; padding: 16px 20px 0; flex-wrap: wrap }
+.map-tools h3 { margin: 0 }
+.map-tools button, #map-clear {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  min-height: 36px;
+  font: 600 13px system-ui;
+  background: var(--panel);
+}
+.map-tools [aria-pressed=true], .map-tools button:hover, #map-clear:hover { color: var(--accent); background: var(--tint) }
+#map-space { height: 326px; position: relative; touch-action: pan-y pinch-zoom; cursor: grab; overflow: hidden }
+#map-space:active { cursor: grabbing }
+#map-space canvas { mask-image: radial-gradient(ellipse,black 45%,transparent 76%) }
+#map-space button {
+  --node: var(--accent);
+  position: absolute;
+  top: 0;
+  left: 0;
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 10px;
+  font: 600 12px system-ui;
+  transform-origin: 50% 22px;
+}
+#map-space [data-risk=High] { --node: var(--warn) }
+#map-space [data-risk=Critical] { --node: var(--critical) }
+#map-space svg {
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  color: var(--node);
+  border: 1px solid var(--node);
+  border-radius: 14px;
+  background: linear-gradient(135deg,var(--alt),var(--bg));
+  box-shadow: 0 4px 0 var(--line),0 0 23px color-mix(in srgb,var(--node) 23%,transparent);
+  transition: color .3s, border-color .3s, transform .25s, box-shadow .3s;
+}
+#map-space button:is(:hover,:focus-visible,[aria-pressed=true]) svg {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 4px var(--tint),0 0 26px color-mix(in srgb,var(--node) 50%,transparent);
+}
+#map-space button span { padding: 1px 5px; background: var(--bg); border-radius: 5px; white-space: nowrap }
+#map-space button[aria-pressed=true] span { color: var(--node) }
+.map-key { justify-content: center; gap: 18px; color: var(--muted); font: 12px var(--mono); padding-bottom: 16px }
+.map-key span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent) }
+.map-key span:nth-child(2)::before { background: var(--warn) }
+.map-key span:nth-child(3)::before { background: var(--critical) }
+.map-info { padding: clamp(18px,2vw,26px); border-left: 1px solid var(--line); min-width: 0 }
+#map-details b { font-size: 22px }
+#map-details code { display: block; color: var(--accent); font: 14px/1.5 var(--mono); margin: 6px 0 12px; overflow-wrap: anywhere }
+#map-details p, #map-links { font-size: 14px }
+#map-links { margin-top: 12px; color: var(--muted) }
+#map-links button { color: var(--accent); min-height: 36px; font-weight: 600; text-align: left }
+#map-links button:hover { text-decoration: underline }
+#map-clear { margin-top: 10px }
+#map-clear[hidden] { display: none }
+@media(max-width:850px) {
+  .network-map { grid-template-columns: 1fr }
+  .map-info { border: none; border-top: 1px solid var(--line); min-height: 222px }
+}
+@media(max-width:480px) {
+  .map-tools { padding: 15px 12px 0 }
+  #map-space button { font-size: 11px }
+  #map-space svg { width: 38px; height: 38px; padding: 8px; border-radius: 12px }
+}
+@media(prefers-reduced-motion:reduce) { #map-spin { display: none } }

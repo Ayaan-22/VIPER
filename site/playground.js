@@ -59,6 +59,10 @@
   let playing = !reduced.matches;
   let visible = false;
   let timer;
+  const topology = window.createViperTopology?.(root, cases, inspect, () => {
+    playing = false;
+    sync();
+  });
   const answers = new Map();
   const rows = cases.map((item, index) => {
     const row = document.createElement("button");
@@ -122,6 +126,7 @@
   }
 
   function render(t) {
+    topology?.update(t, samples[t]);
     seek.value = t;
     seek.setAttribute("aria-valuetext", t + " seconds");
     get("#replay-time").textContent = stamp(t) + " / 01:00";
@@ -139,7 +144,9 @@
     clearInterval(timer);
     play.querySelector("span").textContent = playing ? "Pause" : "Play";
     play.querySelector("use").setAttribute("href", "icons.svg#" + (playing ? "pause" : "play"));
-    if (!visible || !playing || document.hidden) return;
+    const running = visible && playing && !document.hidden;
+    topology?.play(running, Number(speed.value));
+    if (!running) return;
     timer = setInterval(() => {
       const t = Number(seek.value) + 1;
       render(t);
@@ -152,11 +159,17 @@
     }, 1000 / Number(speed.value));
   }
 
-  function inspect(index) {
+  function inspect(index, viewRoute = false) {
     playing = false;
     sync();
+    topology?.overview();
     render(cases[index].time);
     showCase(index);
+    if (viewRoute) {
+      get("#map-left").focus({ preventScroll: true });
+      get(".network-map").scrollIntoView({ block: "start" });
+      return;
+    }
     get("#case-name").focus({ preventScroll: true });
     const bounds = get(".replay-case").getBoundingClientRect();
     if (bounds.bottom > innerHeight || bounds.top < 90) {
@@ -164,6 +177,7 @@
     }
   }
 
+  get("#case-route-view").onclick = () => inspect(current, true);
   events.onclick = () => {
     playing = false;
     sync();
@@ -200,6 +214,7 @@
     if (index !== current) showCase(index);
   };
   get("#replay-reset").onclick = () => {
+    topology?.reset();
     answers.clear();
     playing = false;
     speed.value = "1";
@@ -210,7 +225,7 @@
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     sync();
-  }).observe(get(".replay-charts"));
+  }).observe(get(".replay-visuals"));
   document.addEventListener("visibilitychange", sync);
   reduced.addEventListener("change", () => {
     if (reduced.matches) playing = false;

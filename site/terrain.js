@@ -289,6 +289,17 @@
     centerX = width/2;
     centerY = height*(compact.matches ? .44 : .41);
     unit = Math.min(width/620, height/405);
+    // Match the loader to the projected shield in viewport coordinates.
+    const orbit = document.querySelector(".loader-orbit");
+    if (orbit && !reduced.matches) {
+      const bounds = layer.getBoundingClientRect();
+      const targetY = bounds.top + bounds.height * centerY / height;
+      if (targetY < innerHeight && targetY > 0) {
+        orbit.style.setProperty("--dock-x", bounds.left + bounds.width / 2 - orbit.offsetLeft - orbit.offsetWidth / 2 + "px");
+        orbit.style.setProperty("--dock-y", targetY - orbit.offsetTop - orbit.offsetHeight / 2 + "px");
+        orbit.style.setProperty("--dock-scale", 2 * unit);
+      }
+    }
     drawGrid();
     render();
   }

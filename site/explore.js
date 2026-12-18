@@ -15,11 +15,14 @@
     loader.remove();
     introEvents.abort();
   }
-  if (getComputedStyle(loader).display === "none" || scrollY > 0) {
+  if (getComputedStyle(loader).display === "none" || getComputedStyle(loader).visibility === "hidden" || scrollY > 0) {
     finishIntro();
   } else {
     loader.onanimationend = event => {
-      if (event.target === loader) finishIntro(event);
+      if (event.target === loader && event.animationName === "clear-intro") finishIntro(event);
+    };
+    loader.onanimationcancel = event => {
+      if (event.animationName === "clear-intro") finishIntro(event);
     };
     for (const type of ["scroll", "pointerdown", "keydown", "pagehide"]) {
       window.addEventListener(type, finishIntro, { passive: true, signal: introEvents.signal });

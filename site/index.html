@@ -27,6 +27,25 @@
 <body id="top" data-github-repo="Ayaan-22/VIPER">
   <div class="loader" aria-hidden="true">
     <div class="loader-orbit">
+      <svg class="boot-network" viewBox="-400 -190 800 380" fill="none" stroke="currentColor" stroke-linecap="round">
+        <defs>
+          <g id="boot-traces">
+            <path pathLength="100" d="M-389 -119 H-252 L-184 -51 H-116 L-65 0 H0"/>
+            <path pathLength="100" d="M-343 -19 H-219 L-200 0 H0"/>
+            <path pathLength="100" d="M-394 96 H-281 L-235 50 H-132 L-82 0 H0"/>
+            <path pathLength="100" d="M-214 169 H-153 L-92 108 V92 L0 0"/>
+            <path pathLength="100" d="M-127 -172 V-127 L0 0"/>
+          </g>
+          <g id="boot-links">
+            <use href="#boot-traces"/>
+            <use href="#boot-traces" transform="scale(-1 -1)"/>
+          </g>
+        </defs>
+        <use href="#boot-links" opacity=".22"/>
+        <use class="boot-packets" href="#boot-links" stroke-width="2"/>
+        <use class="boot-packets pulse" href="#boot-links" stroke-width="4"/>
+      </svg>
+      <div class="boot-rings"></div>
       <div class="loader-shield"><span></span><b></b></div>
     </div>
     <div class="loader-wordmark">VIPER</div>

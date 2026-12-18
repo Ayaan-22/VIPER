@@ -73,9 +73,9 @@
     <nav class="wrap" aria-label="Main">
       <a class="brand" href="#top" aria-label="VIPER home">
         <span class="mark">V</span>
-        <span>VIPER<small>VISION / SECURITY OPERATIONS</small><span id="current-section">Overview</span></span>
+        <span>VIPER<small>VISION</small><span id="current-section">Overview</span></span>
       </a>
-      <a class="quick-download" href="#downloads"><svg aria-hidden="true"><use href="icons.svg#download"></use></svg> Downloads</a>
+      <a class="quick-download" href="#downloads"><svg aria-hidden="true"><use href="icons.svg#download"></use></svg>Download</a>
       <button id="theme" aria-label="Switch to light mode"><svg aria-hidden="true"><use href="icons.svg#sun"></use></svg><svg aria-hidden="true"><use href="icons.svg#moon"></use></svg></button>
       <button id="explore" aria-expanded="false" aria-controls="sections" aria-label="Open navigation">
         <span></span><span></span><span></span>
@@ -86,17 +86,27 @@
           <a href="#downloads"><svg aria-hidden="true"><use href="icons.svg#download"></use></svg>Downloads</a>
           <a href="#vision"><svg aria-hidden="true"><use href="icons.svg#chart-no-axes-combined"></use></svg>Dashboard</a>
           <a href="#playground"><svg aria-hidden="true"><use href="icons.svg#play"></use></svg>Playground</a>
-          <a href="#how"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg>How it works</a>
-          <a href="#architecture"><svg aria-hidden="true"><use href="icons.svg#settings-2"></use></svg>Architecture</a>
-          <a href="#config"><svg aria-hidden="true"><use href="icons.svg#settings-2"></use></svg>Config</a>
-          <a href="#features"><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg>Features</a>
-          <a href="#releases"><svg aria-hidden="true"><use href="icons.svg#tag"></use></svg>Releases</a>
-          <a href="#docs"><svg aria-hidden="true"><use href="icons.svg#book-open"></use></svg>Docs</a>
-          <a href="#faq"><svg aria-hidden="true"><use href="icons.svg#book-open"></use></svg>FAQs</a>
+          <div class="nav-group">
+            <button aria-expanded="false" aria-controls="nav-product">Explore <svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="nav-panel" id="nav-product">
+              <a href="#how"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg>How it works</a>
+              <a href="#architecture"><svg aria-hidden="true"><use href="icons.svg#activity"></use></svg>Detection architecture</a>
+              <a href="#config"><svg aria-hidden="true"><use href="icons.svg#settings-2"></use></svg>Configuration builder</a>
+              <a href="#features"><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg>Features</a>
+            </div>
+          </div>
+          <div class="nav-group">
+            <button aria-expanded="false" aria-controls="nav-resources">Resources <svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="nav-panel" id="nav-resources">
+              <a href="#releases"><svg aria-hidden="true"><use href="icons.svg#tag"></use></svg>Release history</a>
+              <a href="#docs"><svg aria-hidden="true"><use href="icons.svg#book-open"></use></svg>Documentation</a>
+              <a href="#faq"><svg aria-hidden="true"><use href="icons.svg#inbox"></use></svg>FAQs</a>
+            </div>
+          </div>
           <span class="indicator" aria-hidden="true"></span>
         </div>
         <div class="resources">
-          <button id="commands" aria-haspopup="dialog" aria-label="Command palette" aria-keyshortcuts="Control+k Meta+k" title="Command palette (Ctrl / ⌘ K)"><svg aria-hidden="true"><use href="icons.svg#search"></use></svg><span>Command palette</span></button>
+          <button id="commands" aria-haspopup="dialog" aria-label="Command palette" aria-keyshortcuts="Control+k Meta+k" title="Command palette (Ctrl / ⌘ K)"><svg aria-hidden="true"><use href="icons.svg#search"></use></svg><span>Command palette</span><kbd aria-hidden="true">Ctrl K</kbd></button>
           <a href="https://github.com/Ayaan-22/VIPER" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="icons.svg#github"></use></svg><span>GitHub</span></a>
         </div>
       </div>

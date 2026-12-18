@@ -4,6 +4,11 @@
   const menu = document.getElementById("sections");
   const mobile = matchMedia("(max-width: 1120px)");
   const links = [...menu.querySelectorAll(".section-links a")];
+  const quick = header.querySelector(".quick-download");
+  const theme = document.getElementById("theme");
+  const groups = [...menu.querySelectorAll(".nav-group")];
+  const downloads = menu.querySelector('a[href="#downloads"]');
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) menu.querySelector("kbd").textContent = "⌘ K";
   const targets = links.map(link => document.querySelector(link.hash));
   const currentSection = document.getElementById("current-section");
   const indicator = menu.querySelector(".indicator");
@@ -37,10 +42,38 @@
     explore.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
   }
   explore.onclick = () => setMenu(menu.inert);
+  let expandedGroup;
+  function openGroup(group) {
+    expandedGroup = group;
+    for (const item of groups) {
+      item.querySelector("button").setAttribute("aria-expanded", item === group);
+      item.querySelector(".nav-panel").inert = !mobile.matches && item !== group;
+    }
+  }
+  for (const group of groups) {
+    const trigger = group.querySelector("button");
+    const items = [...group.querySelectorAll("a")];
+    trigger.onclick = () => openGroup(trigger.getAttribute("aria-expanded") === "true" ? null : group);
+    group.onkeydown = event => {
+      if (mobile.matches) return;
+      if (event.key === "Escape") {
+        openGroup(null);
+        trigger.focus();
+      }
+      if (!["ArrowUp", "ArrowDown"].includes(event.key)) return;
+      event.preventDefault();
+      openGroup(group);
+      const i = items.indexOf(event.target);
+      const next = event.key === "ArrowDown" ? (i + 1) % items.length : (i <= 0 ? items.length : i) - 1;
+      items[next].focus();
+    };
+  }
   document.addEventListener("click", event => {
+    if (expandedGroup && !event.target.closest(".nav-group > button")) openGroup(null);
     if (header.classList.contains("menu-open") && !event.target.closest("#explore, #theme")) setMenu(false);
   });
   document.addEventListener("focusin", event => {
+    if (expandedGroup && !expandedGroup.contains(event.target)) openGroup(null);
     if (header.classList.contains("menu-open") && !header.contains(event.target)) setMenu(false);
   });
   document.addEventListener("keydown", event => {
@@ -49,8 +82,14 @@
       explore.focus();
     }
   });
-  mobile.addEventListener("change", () => setMenu(false));
-  setMenu(false);
+  function adaptMenu() {
+    // Keep keyboard traversal in the same order as the visible controls.
+    if (mobile.matches) explore.before(quick, theme);
+    else menu.after(theme, quick);
+    setMenu(false);
+    openGroup(null);
+    scheduleUpdate();
+  }
 
   // Measure again when panels, disclosures or loaded previews move the sections.
   let active;
@@ -60,16 +99,21 @@
     const atEnd = scrollY >= distance - 2;
     const fraction = atEnd ? 1 : Math.max(0, scrollY / distance);
     const index = atEnd ? links.length - 1 : targets.findLastIndex(target => target.getBoundingClientRect().top <= line);
-    const link = links[Math.max(0, index)];
+    const section = links[Math.max(0, index)];
+    const link = !mobile.matches && section === downloads ? quick : section;
     if (link !== active) {
       active?.removeAttribute("aria-current");
       link.setAttribute("aria-current", "location");
-      currentSection.textContent = link.textContent;
+      currentSection.textContent = ({ "#architecture": "Architecture", "#config": "Config", "#docs": "Docs", "#releases": "Releases" })[section.hash] || section.textContent;
       active = link;
     }
     if (!mobile.matches) {
-      indicator.style.width = link.offsetWidth + "px";
-      indicator.style.transform = "translateX(" + link.offsetLeft + "px)";
+      const anchor = link.closest(".nav-group") || link;
+      indicator.style.opacity = link === quick ? "0" : "1";
+      if (link !== quick) {
+        indicator.style.width = anchor.offsetWidth + "px";
+        indicator.style.transform = "translateX(" + anchor.offsetLeft + "px)";
+      }
     }
     header.classList.toggle("scrolled", scrollY > 8);
     progress.style.transform = "scaleX(" + fraction + ")";
@@ -87,6 +131,8 @@
   }
   window.addEventListener("scroll", scheduleUpdate, { passive: true });
   window.addEventListener("resize", scheduleUpdate);
+  mobile.addEventListener("change", adaptMenu);
+  adaptMenu();
   const sizes = new ResizeObserver(scheduleUpdate);
   sizes.observe(document.querySelector(".section-links"));
   sizes.observe(document.querySelector("main"));

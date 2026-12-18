@@ -849,17 +849,18 @@ header.scrolled {
   background-color: color-mix(in srgb,var(--bg) 94%,transparent);
   box-shadow: 0 8px 30px #0002;
 }
-nav { position: relative }
-nav .brand { flex-shrink: 0 }
+nav.wrap { position: relative; width: min(1120px,92%); height: 72px; gap: 10px }
+nav .brand { flex-shrink: 0; gap: 10px }
+nav .brand small { color: var(--accent); letter-spacing: .34em; margin-top: 1px }
 #sections, .section-links, .resources { display: flex; align-items: center }
-#sections { flex: 1; height: 100%; gap: 26px }
-.section-links { position: relative; margin: auto; height: 100%; gap: clamp(16px,1.7vw,26px) }
-.section-links a {
-  height: 100%;
-  white-space: nowrap;
-  transition: color .22s;
-}
-.section-links [aria-current] { color: var(--accent) }
+#sections { flex: 1; height: 100%; gap: 10px }
+.section-links { position: relative; margin: auto; height: 100%; gap: clamp(3px,.65vw,10px) }
+.section-links a, .nav-group > button { white-space: nowrap; border-radius: 9px; padding: 0 12px; height: 40px }
+.section-links [aria-current], .nav-group:has([aria-current]) > button,
+.nav-group > button[aria-expanded=true] { background: var(--tint); color: var(--accent) }
+.nav-group > button { gap: 6px }
+.nav-group > button svg { width: 15px; transition: transform .24s }
+.nav-group > button[aria-expanded=true] svg { transform: rotate(180deg) }
 .indicator {
   position: absolute;
   bottom: -1px;
@@ -868,7 +869,7 @@ nav .brand { flex-shrink: 0 }
   border-radius: 4px 4px 0 0;
   background: var(--accent);
   box-shadow: 0 -3px 14px #34d39955;
-  transition: transform .38s cubic-bezier(.22,.8,.25,1), width .38s;
+  transition: transform .38s cubic-bezier(.22,.8,.25,1), width .38s, opacity .18s;
 }
 .resources { gap: 4px; border-left: 1px solid var(--line); padding-left: 14px }
 .resources a, #theme, #explore {
@@ -879,18 +880,64 @@ nav .brand { flex-shrink: 0 }
 }
 .resources svg { width: 20px; height: 20px }
 .resources a:hover, #theme:hover, #explore:hover { background: var(--tint); color: var(--accent) }
-#current-section, #explore, .quick-download, .section-links svg,
+#current-section, #explore, .section-links > a svg, .section-links > a[href="#downloads"],
 .resources span, .nav-shade { display: none }
+.quick-download {
+  padding: 0 16px;
+  height: 42px;
+  background: var(--accent);
+  color: var(--on);
+  font-weight: 700;
+  border-radius: 10px;
+  transition: box-shadow .24s, transform .24s;
+}
+.quick-download:hover, .quick-download[aria-current] { color: var(--on); box-shadow: 0 0 0 4px var(--tint),0 6px 18px #10b98130 }
+.quick-download:hover { transform: translateY(-1px) }
 @media(min-width: 1121px) {
-  #theme { order: 1 }
-  nav .brand small { font-size: 9px }
-  .section-links { gap: 12px }
-  nav #sections { gap: 15px }
+  .nav-group { position: relative }
+  .nav-panel {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 22px);
+    padding: 8px;
+    min-width: 248px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: 0 16px 45px #0002;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%,-8px) scale(.98);
+    transform-origin: top center;
+    transition: opacity .2s, visibility .2s, transform .26s cubic-bezier(.2,.75,.2,1);
+  }
+  [aria-expanded=true] + .nav-panel { visibility: visible; opacity: 1; transform: translate(-50%,0) }
+  .nav-panel a { height: 46px; gap: 12px }
+  .nav-panel svg { color: var(--accent) }
+  .section-links a:hover, .nav-group > button:hover { background: var(--tint); color: var(--accent) }
+  .resources { border: none; padding: 0; gap: 8px }
+  #theme { background: none; border: none }
+  .resources #commands {
+    width: auto;
+    padding: 0 11px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    margin-right: 4px;
+  }
+  .resources #commands:hover { background: var(--tint); border-color: var(--accent) }
+  #commands kbd { font: 600 12px var(--mono) }
+  #commands svg { width: 17px }
+  .quick-download { margin-left: 5px }
+}
+@media(min-width:1121px) and (max-width:1220px) {
+  .section-links a, .nav-group > button { padding-inline: 9px }
+  .section-links { gap: 2px }
+  nav.wrap { gap: 6px }
 }
 @media(max-width: 1120px) {
   html:has(header.menu-open) { overflow: hidden }
-  nav { gap: 10px; height: 70px }
-  nav .brand small, .indicator { display: none }
+  nav.wrap { height: 70px }
+  nav .brand small, .indicator, .nav-group > button, #commands kbd { display: none }
   #current-section {
     display: block;
     color: var(--accent);
@@ -898,16 +945,6 @@ nav .brand { flex-shrink: 0 }
     letter-spacing: normal;
     margin-top: 2px;
   }
-  .quick-download {
-    display: flex;
-    padding: 0 15px;
-    height: 42px;
-    background: var(--accent);
-    color: var(--on);
-    font-weight: 650;
-    border-radius: 10px;
-  }
-  .quick-download:hover { color: var(--on); box-shadow: 0 4px 20px #10b98140 }
   #theme, #explore { width: 44px; height: 44px }
   #explore { display: flex; flex-direction: column; gap: 5px; color: var(--text) }
   #explore span {
@@ -952,8 +989,10 @@ nav .brand { flex-shrink: 0 }
     padding: 12px;
   }
   .menu-open #sections, .menu-open .nav-shade { visibility: visible; opacity: 1; transform: none }
-  .section-links, .resources { display: grid; gap: 3px; height: auto }
-  .section-links svg, .resources span { display: block }
+  .section-links, .resources, .nav-panel { display: grid; gap: 3px; height: auto }
+  .nav-group { border-top: 1px solid var(--line); padding-top: 7px; margin-top: 4px }
+  #sections .section-links > a { display: flex }
+  #sections .section-links svg, .resources span { display: block }
   #sections a {
     width: 100%;
     height: 46px;
@@ -976,7 +1015,7 @@ nav .brand { flex-shrink: 0 }
   .resources { border: none; border-top: 1px solid var(--line); margin-top: 10px; padding: 10px 0 0 }
 }
 @media(max-width: 480px) {
-  nav { gap: 5px }
+  nav.wrap { gap: 5px }
   nav .brand { gap: 8px; font-size: 19px }
   nav .brand .mark { width: 30px; height: 34px; font-size: 24px }
   .quick-download { padding: 0 11px; font-size: 13px; gap: 6px }
@@ -1857,11 +1896,6 @@ footer .brand { gap: 12px }
 }
 
 /* VIPER Playground */
-@media(min-width:1121px) and (max-width:1340px) {
-  nav .brand small { display: none }
-  nav .section-links { gap: 10px; font-size: 13px }
-  nav #sections { gap: 12px }
-}
 .sandbox {
   --warn: #ffbf61;
   --critical: #ff758b;
@@ -2303,11 +2337,6 @@ footer .brand { gap: 12px }
   border-radius: 9px;
 }
 #commands:hover, #command-list button:is(:hover,:focus-visible) { color: var(--accent); background: var(--tint) }
-@media(min-width: 1121px) {
-  nav #sections { gap: 10px }
-  nav .resources { padding-left: 6px; gap: 0 }
-  nav .section-links { font-size: 13px; gap: 11px }
-}
 @media(max-width: 1120px) {
   #commands { width: 100%; padding: 0 14px; height: 46px; font-size: 15px; justify-content: flex-start; gap: 14px }
 }

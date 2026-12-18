@@ -111,6 +111,7 @@
       let first;
       for (const release of data) {
         if (release.draft || !release.published_at || versions.has(release.tag_name)) continue;
+        window.registerViperChecksums?.(release);
         const button = document.createElement("button");
         button.setAttribute("aria-pressed", "false");
         button.append(element("b", release.tag_name), element("time", date.format(new Date(release.published_at))));
@@ -133,5 +134,11 @@
     }
   }
   older.onclick = retry.onclick = load;
-  load();
+  // Avoid loading archive pages and commit history until the reader approaches them.
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    load();
+  }, {rootMargin: "900px"});
+  observer.observe(root);
 })();

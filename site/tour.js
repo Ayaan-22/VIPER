@@ -3,7 +3,7 @@
   const stage = tour.querySelector(".preview-stage");
   const screen = stage.querySelector(".screen");
   const choices = [...tour.querySelectorAll(".views button")];
-  const dialog = document.querySelector("dialog");
+  const dialog = document.getElementById("dashboard-preview");
   const viewport = dialog.querySelector(".viewport");
   const zoom = document.getElementById("zoom");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -93,8 +93,14 @@
       if (choices.includes(event.target)) choices[selected].focus({ preventScroll: true });
     });
   }
-  new MutationObserver(() => select(selected, 0)).observe(document.documentElement, { attributeFilter: ["data-theme"] });
-  if (document.documentElement.dataset.theme === "light") select(0, 0);
+  const themes = new MutationObserver(() => select(selected, 0));
+  const nearTour = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    nearTour.disconnect();
+    themes.observe(document.documentElement, {attributeFilter: ["data-theme"]});
+    if (document.documentElement.dataset.theme === "light") select(selected, 0);
+  }, {rootMargin: "500px"});
+  nearTour.observe(tour);
 
   function resetTilt() {
     stage.removeAttribute("style");

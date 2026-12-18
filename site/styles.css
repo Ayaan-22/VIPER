@@ -1836,7 +1836,7 @@ footer .brand { gap: 12px }
     height: 2px;
     width: 29%;
     background: linear-gradient(90deg,transparent,var(--accent));
-    animation: timeline-sweep 4s ease-in-out infinite;
+    animation: timeline-sweep 4s ease-in-out both;
     pointer-events: none;
   }
   .versions button { animation: enter .45s ease-out backwards }
@@ -2289,4 +2289,146 @@ footer .brand { gap: 12px }
   #builder-download { font-size: 14px; padding: 0 6px }
   .builder-output .bar { padding: 0 12px }
   .builder-field :is(input,select) { font-size: 16px }
+}
+
+/* Download tools and documentation */
+.skip { position: fixed; top: 10px; left: 10px; z-index: 15; transform: translateY(-160%); padding: 12px 16px; background: var(--accent); color: var(--on); border-radius: 8px }
+.skip:focus { transform: none }
+.info .download span { opacity: 1 }
+.verify a, .answer p a, .info li a, .trouble-panel a { text-decoration: underline; text-underline-offset: 3px }
+#commands {
+  width: 38px;
+  height: 40px;
+  justify-content: center;
+  border-radius: 9px;
+}
+#commands:hover, #command-list button:is(:hover,:focus-visible) { color: var(--accent); background: var(--tint) }
+@media(min-width: 1121px) {
+  nav #sections { gap: 10px }
+  nav .resources { padding-left: 6px; gap: 0 }
+  nav .section-links { font-size: 13px; gap: 11px }
+}
+@media(max-width: 1120px) {
+  #commands { width: 100%; padding: 0 14px; height: 46px; font-size: 15px; justify-content: flex-start; gap: 14px }
+}
+.support-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px }
+.support-row button, .trouble-panel select, #reset-guides {
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  background: var(--alt);
+  border-radius: 8px;
+  font: 600 14px system-ui;
+  color: var(--text);
+  cursor: pointer;
+}
+.support-row button:hover, #reset-guides:hover { color: var(--accent) }
+.support-row button:disabled { opacity: .55; cursor: default }
+#reset-guides[hidden], #return-top[hidden] { display: none }
+#reset-guides { margin-top: 16px }
+#return-top {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  bottom: 24px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) var(--read), var(--line) 0);
+  box-shadow: 0 6px 20px #0003;
+  animation: enter .28s ease-out;
+  z-index: 3;
+}
+#return-top svg { background: var(--panel); color: var(--accent); padding: 10px; width: 40px; height: 40px; border-radius: 50%; transform: rotate(180deg); transition: background .2s }
+#return-top:hover svg { background: var(--bg) }
+@media(max-width:1250px) { #return-top { display: none } }
+.file-check { padding-top: 4px }
+#drop-package {
+  flex-direction: column;
+  width: 100%;
+  padding: 24px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--accent);
+  background: radial-gradient(ellipse at top,var(--tint),transparent),var(--bg);
+  transition: box-shadow .3s, background-color .3s;
+}
+#drop-package span { color: var(--muted); font-size: 14px }
+#drop-package svg { width: 44px; height: 44px; padding: 8px; background: var(--tint); border-radius: 13px; color: var(--accent); transition: transform .32s }
+#drop-package:is(:hover,.dragging) { box-shadow: inset 0 0 32px var(--tint); background-color: var(--tint) }
+#drop-package:is(:hover,.dragging) svg { transform: translateY(-4px) rotateY(25deg) }
+#hash-result { padding: 18px; border-radius: 10px; margin-top: 14px; background: var(--bg); overflow-wrap: anywhere; animation: enter .3s ease-out }
+#hash-progress { display: block; width: 100%; margin: 14px 0; height: 8px; border: 0; border-radius: 6px; overflow: hidden; accent-color: var(--accent) }
+#hash-progress[hidden] { display: none }
+#hash-progress::-webkit-progress-bar { background: var(--line) }
+#hash-progress::-webkit-progress-value { background: var(--accent); transition: width .2s ease }
+#hash-message { margin-top: 12px; font-weight: 600 }
+[data-state=match] #hash-message { color: var(--accent) }
+[data-state=error] #hash-message { color: #ff879c }
+[data-theme=light] [data-state=error] #hash-message { color: #ad1235 }
+#hash-values h3 { margin: 16px 0 5px }
+#hash-values code { font: 14px/1.5 var(--mono) }
+.trouble-panel { padding: 0 clamp(16px,3vw,28px) 22px; animation: enter .32s ease-out }
+.trouble-panel label { display: flex; align-items: center; gap: 14px; flex-wrap: wrap }
+.trouble-panel .support-row { justify-content: flex-start; margin-top: 18px }
+.trouble-panel a { color: var(--accent); font-weight: 600 }
+#trouble-step { margin-top: 18px; padding: 18px; background: var(--bg); border-radius: 12px; display: grid; gap: 12px; grid-template-columns: repeat(2,minmax(0,1fr)) }
+#trouble-step > :not(button) { grid-column: 1/-1; margin: 0 }
+#trouble-step pre { background: var(--alt); border-radius: 8px; color: var(--accent) }
+#trouble-step button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 14px;
+  text-align: left;
+  justify-content: space-between;
+  transition: border-color .25s, background .25s, transform .25s;
+}
+#trouble-step button::after { content: "→"; color: var(--accent) }
+#trouble-step button:hover { background: var(--tint); border-color: var(--accent); transform: translateY(-2px) }
+.docs-search { margin-bottom: 20px; color: var(--muted) }
+.docs-search input, #command-query {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 14px;
+  font: 16px system-ui;
+  min-width: 0;
+  flex: 1;
+}
+.docs-search input { flex-basis: 300px; max-width: 560px }
+.docs-search input::placeholder, #command-query::placeholder { color: var(--muted) }
+.guides { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 13px }
+.guides a {
+  border: 1px solid var(--line);
+  background: linear-gradient(120deg,var(--tint),transparent 52%),var(--panel);
+  color: var(--muted);
+  border-radius: 13px;
+  padding: 21px;
+  font-size: 14px;
+  transition: transform .32s, border-color .32s, box-shadow .32s;
+  animation: appear .3s ease-out;
+}
+.guides a:is(:hover,:focus-visible) { border-color: var(--accent); transform: translateY(-3px); box-shadow: 0 10px 32px #0001 }
+.guides b { display: block; margin: 12px 0 5px; color: var(--text); font-size: 17px }
+.guides small { display: block; color: var(--accent); font: 600 11px var(--mono); text-transform: uppercase }
+.guides a::before { content: "→"; float: right; color: var(--accent); font-size: 18px }
+.guides a[href^="https"]::before { content: "↗" }
+#palette { width: min(92vw,590px); min-width: 0; padding: 15px; box-shadow: 0 24px 90px #0005 }
+#palette .support-row { flex-wrap: nowrap }
+#command-list { max-height: 52dvh; overflow-y: auto; margin: 12px 0; scrollbar-width: thin }
+#command-list button { padding: 12px; width: 100%; justify-content: space-between; border-radius: 8px; text-align: left }
+#command-list span { color: var(--muted); font: 12px var(--mono); flex: none }
+#command-hint { font-size: 13px; padding: 8px 6px 0; border-top: 1px solid var(--line) }
+@media(max-width:900px) { .guides { grid-template-columns: repeat(2,minmax(0,1fr)) } }
+@media(max-width:620px) {
+  #trouble-step, .guides { grid-template-columns: 1fr }
+  #trouble-step { padding: 12px }
+  #command-list button { padding: 11px 6px; font-size: 14px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .learn > .eyebrow::before { content: ""; width: 25px; height: 2px; background: var(--accent); box-shadow: 0 0 9px var(--tint); transform-origin: left }
+  .learn > .eyebrow.arriving::before { animation: grow-line .55s ease-out }
+  .learn:target > h2 { animation: appear .38s ease-out }
+  #hash-result[data-state=match] #hash-message { animation: enter .34s ease-out }
 }

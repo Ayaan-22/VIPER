@@ -8,6 +8,7 @@
   const currentSection = document.getElementById("current-section");
   const indicator = menu.querySelector(".indicator");
   const progress = header.querySelector(".scroll-progress");
+  const returnTop = document.getElementById("return-top");
   const loader = document.querySelector(".loader");
   const introEvents = new AbortController();
   function finishIntro(event) {
@@ -72,6 +73,8 @@
     }
     header.classList.toggle("scrolled", scrollY > 8);
     progress.style.transform = "scaleX(" + fraction + ")";
+    returnTop.hidden = scrollY < innerHeight || atEnd;
+    returnTop.style.setProperty("--read", Math.round(fraction * 360) + "deg");
   }
   let scheduled = false;
   function scheduleUpdate() {
@@ -123,7 +126,7 @@
       .section-title, .packages, #verify, .tour > .eyebrow, .tour-heading,
       .views, .preview-stage, .sandbox, .learn > .eyebrow, .learn > h2, .learn > p,
       .flow-heading, .journey, .lab, .builder, .feature-card, .history-heading, .archive,
-      .faq-heading, .faq-layout, .footer-grid
+      .guides, .faq-heading, .faq-layout, .footer-grid
     `).forEach(element => entrances.observe(element));
   }
   const last = stages.length - 1;

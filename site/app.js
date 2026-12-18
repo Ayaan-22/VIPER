@@ -1,10 +1,10 @@
 (function () {
-  const verification = document.getElementById("verify");
-  function openVerification() {
-    verification.open = true;
+  function revealTool(hash) {
+    if (hash === "#verify" || hash === "#troubleshoot") document.getElementById(hash.slice(1)).open = true;
   }
-  document.querySelector('footer a[href="#verify"]').onclick = openVerification;
-  if (location.hash === "#verify") openVerification();
+  document.addEventListener("click", event => revealTool(event.target.closest("a")?.hash));
+  window.addEventListener("hashchange", () => revealTool(location.hash));
+  revealTool(location.hash);
 
   const theme = document.getElementById("theme");
   function setTheme(value) {
@@ -287,6 +287,7 @@
       if (!release?.tag_name || !Array.isArray(release.assets)) {
         return;
       }
+      window.registerViperChecksums?.(release);
       const patterns = {
         "dl-windows": /^viper-.+-windows-x86_64\.zip$/,
         "dl-linux": /^viper-.+-linux-x86_64\.tar\.gz$/,

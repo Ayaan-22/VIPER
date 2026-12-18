@@ -3,7 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Download VIPER Vision</title>
+  <title>VIPER Vision | Network Intrusion Detection Downloads &amp; Guides</title>
+  <meta name="description" content="Download VIPER for Windows, Linux, Docker or Python. Verify your package, build a sensor configuration and investigate simulated network alerts in VIPER Vision.">
+  <link rel="canonical" href="https://ayaan-22.github.io/VIPER/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VIPER Vision | Network Intrusion Detection">
+  <meta property="og:description" content="Explore the interactive network replay, download VIPER and configure your local sensor.">
+  <meta property="og:url" content="https://ayaan-22.github.io/VIPER/">
+  <meta property="og:image" content="https://ayaan-22.github.io/VIPER/overview-dark.jpg">
+  <meta property="og:image:alt" content="VIPER Vision dashboard with simulated traffic and alerts">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"SoftwareApplication","name":"VIPER Vision","applicationCategory":"SecurityApplication","operatingSystem":"Windows, Linux, macOS","url":"https://ayaan-22.github.io/VIPER/","downloadUrl":"https://github.com/Ayaan-22/VIPER/releases/latest","screenshot":"https://ayaan-22.github.io/VIPER/overview-dark.jpg"}
+  </script>
   <link rel="icon" href="viper.svg">
   <script>
     // Apply the saved palette before the first paint, including the intro.
@@ -17,6 +29,7 @@
     }
   </script>
   <link rel="stylesheet" href="styles.css">
+  <script defer src="verify.js"></script>
   <script defer src="app.js"></script>
   <script defer src="releases.js"></script>
   <script defer src="terrain.js"></script>
@@ -26,8 +39,10 @@
   <script defer src="playground.js"></script>
   <script defer src="builder.js"></script>
   <script defer src="features.js"></script>
+  <script defer src="support.js"></script>
 </head>
 <body id="top" data-github-repo="Ayaan-22/VIPER">
+  <a class="skip" href="#main">Skip to content</a>
   <div class="loader" aria-hidden="true">
     <div class="loader-orbit">
       <svg class="boot-network" viewBox="-400 -190 800 380" fill="none" stroke="currentColor" stroke-linecap="round">
@@ -76,18 +91,19 @@
           <a href="#config"><svg aria-hidden="true"><use href="icons.svg#settings-2"></use></svg>Config</a>
           <a href="#features"><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg>Features</a>
           <a href="#releases"><svg aria-hidden="true"><use href="icons.svg#tag"></use></svg>Releases</a>
+          <a href="#docs"><svg aria-hidden="true"><use href="icons.svg#book-open"></use></svg>Docs</a>
           <a href="#faq"><svg aria-hidden="true"><use href="icons.svg#book-open"></use></svg>FAQs</a>
           <span class="indicator" aria-hidden="true"></span>
         </div>
         <div class="resources">
-          <a href="https://github.com/Ayaan-22/VIPER#readme" aria-label="Documentation" title="Documentation"><svg aria-hidden="true"><use href="icons.svg#book-open"></use></svg><span>Documentation</span></a>
+          <button id="commands" aria-haspopup="dialog" aria-label="Command palette" aria-keyshortcuts="Control+k Meta+k" title="Command palette (Ctrl / ⌘ K)"><svg aria-hidden="true"><use href="icons.svg#search"></use></svg><span>Command palette</span></button>
           <a href="https://github.com/Ayaan-22/VIPER" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="icons.svg#github"></use></svg><span>GitHub</span></a>
         </div>
       </div>
     </nav>
     <div class="nav-shade" aria-hidden="true"></div>
   </header>
-  <main>
+  <main id="main" tabindex="-1">
     <section class="hero">
       <div class="wrap">
         <div class="landscape" aria-hidden="true">
@@ -305,8 +321,26 @@ python -m pip install <span id="wheel-filename">viper_nids-2.0.0-py3-none-any.wh
         </section>
       </section>
       <details id="verify">
-        <summary><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg> Verify your download <span>SHA-256</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></summary>
+        <summary><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg> Verify your download <span>Drop a file · SHA-256</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></summary>
         <div class="verify">
+          <div class="file-check">
+            <button id="drop-package">
+              <svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg>
+              <b>Drop a VIPER package or choose a file</b>
+              <span>SHA-256 runs locally. Your file stays on this device.</span>
+            </button>
+            <input type="file" id="package-file" hidden>
+            <div id="hash-result" hidden>
+              <div class="support-row"><b id="hash-name"></b><button id="hash-clear">Clear</button></div>
+              <progress id="hash-progress" max="100" value="0" aria-label="File verification"></progress>
+              <p role="status" id="hash-message"></p>
+              <div id="hash-values" hidden>
+                <h3>Calculated SHA-256</h3><code id="hash-actual"></code>
+                <div id="hash-reference"><h3>Published SHA-256</h3><code id="hash-expected"></code></div>
+              </div>
+            </div>
+          </div>
+          <h3>Manual verification for the selected platform</h3>
           <div class="digest" hidden>
             <div class="bar"><span></span><button><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite">Copy hash</span></button></div>
             <code></code>
@@ -320,6 +354,14 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 
 <span class="comment"># macOS</span>
 shasum -a 256 viper*</code></pre>
+        </div>
+      </details>
+      <details id="troubleshoot">
+        <summary><svg aria-hidden="true"><use href="icons.svg#settings-2"></use></svg> Troubleshoot installation <span>Guided checks</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></summary>
+        <div class="trouble-panel">
+          <label>Installation type <select id="trouble-platform"><option>Windows</option><option>Linux</option><option>Docker</option><option>Python CLI</option></select></label>
+          <div id="trouble-step" tabindex="-1"></div>
+          <div class="support-row"><button id="trouble-back">Back</button><button id="trouble-reset">Start over</button><a href="#docs">Browse guides</a></div>
         </div>
       </details>
       <noscript><a href="https://github.com/Ayaan-22/VIPER/releases">All platform downloads on GitHub</a></noscript>
@@ -749,6 +791,26 @@ shasum -a 256 viper*</code></pre>
         </div>
       </div>
     </section>
+    <section class="wrap learn" id="docs">
+      <div class="eyebrow">VIPER / Resources</div>
+      <h2>Documentation hub</h2>
+      <div class="support-row docs-search">
+        <input type="search" id="find-guide" aria-label="Search documentation" placeholder="Search guides, topics and tools">
+        <span id="guide-count" role="status"></span>
+      </div>
+      <div class="guides">
+        <a href="https://github.com/Ayaan-22/VIPER#readme"><small>Setup</small><b>Getting started</b>Installation, dependencies and first capture.</a>
+        <a href="#troubleshoot"><small>Interactive</small><b>Installation troubleshooter</b>Resolve permissions, configuration and dashboard issues.</a>
+        <a href="#verify"><small>Interactive</small><b>Verify a package</b>Check a downloaded file against its SHA-256 checksum.</a>
+        <a href="https://github.com/Ayaan-22/VIPER/blob/main/docs/DASHBOARD.md"><small>Vision</small><b>Dashboard guide</b>Explore alerts, traffic analytics and reports.</a>
+        <a href="https://github.com/Ayaan-22/VIPER/blob/main/docs/DEMO_MODE.md"><small>Vision</small><b>Demo mode</b>Run sample data without live packet capture.</a>
+        <a href="https://github.com/Ayaan-22/VIPER/blob/main/docs/OPERATIONS.md"><small>Operations</small><b>Sensor operations</b>Review logging, deployment and retention.</a>
+        <a href="#config"><small>Interactive</small><b>Configuration builder</b>Set detection thresholds and export YAML.</a>
+        <a href="https://github.com/Ayaan-22/VIPER/blob/main/docs/API.md"><small>Developers</small><b>API reference</b>Look up endpoints, authentication and streaming.</a>
+        <a href="https://github.com/Ayaan-22/VIPER/blob/main/docs/VISUALIZER_ARCHITECTURE.md"><small>Developers</small><b>Visualizer architecture</b>Trace how events reach VIPER Vision.</a>
+      </div>
+      <button id="reset-guides" hidden>Clear search</button>
+    </section>
     <section class="wrap learn faq" id="faq">
       <div class="eyebrow">Setup and operation</div>
       <div class="faq-heading">
@@ -808,7 +870,7 @@ shasum -a 256 viper*</code></pre>
         </div>
       </div>
     </section>
-    <dialog aria-label="Expanded dashboard preview">
+    <dialog id="dashboard-preview" aria-label="Expanded dashboard preview">
       <div class="tour-controls">
         <span class="preview-name" aria-live="polite"></span>
         <button data-step="-1" aria-label="Previous preview"><svg aria-hidden="true"><use href="icons.svg#arrow-left"></use></svg></button>
@@ -819,7 +881,13 @@ shasum -a 256 viper*</code></pre>
       <div class="viewport"><div class="slides"><img alt=""></div></div>
       <p class="preview-error" role="status"></p>
     </dialog>
+    <dialog id="palette" aria-label="VIPER command palette">
+      <div class="support-row"><input id="command-query" aria-label="Search commands" type="search" placeholder="Find a section, package or guide" autofocus autocomplete="off"><button id="close-palette" aria-label="Close command palette">Esc</button></div>
+      <div id="command-list"></div>
+      <p id="command-hint" role="status"></p>
+    </dialog>
   </main>
+  <a id="return-top" href="#top" aria-label="Back to top" title="Back to top" hidden><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></a>
   <footer>
     <div class="wrap">
       <div class="footer-grid" role="navigation" aria-label="Footer">
@@ -839,6 +907,8 @@ shasum -a 256 viper*</code></pre>
           <a href="#config">Configuration builder</a>
           <a href="#features">Features</a>
           <a href="#releases">Release history</a>
+          <a href="#docs">Documentation hub</a>
+          <a href="#troubleshoot">Installation troubleshooter</a>
           <a href="#faq">FAQs</a>
         </div>
         <div class="link-group">

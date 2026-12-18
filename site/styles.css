@@ -941,28 +941,108 @@ nav .brand { flex-shrink: 0 }
 }
 
 /* Detector examples */
-.lab { display: grid; grid-template-columns: 30% 1fr }
-.rules { padding: 18px; display: grid; gap: 6px; border-right: 1px solid var(--line) }
-.rules button { padding: 13px 18px; font-weight: 600; text-align: left; border-radius: 9px; color: var(--muted) }
-.rules button:hover { color: var(--text); background: var(--alt) }
-.rules [aria-pressed=true] { color: var(--accent); background: var(--tint) }
-.experiment { padding: clamp(20px,3vw,36px); --signal: var(--accent) }
-.experiment[data-level=Medium] { --signal: #60a5fa }
-.experiment[data-level=High] { --signal: #fbbf24 }
-.experiment[data-level=Critical] { --signal: #fb7185 }
-[data-theme=light] .experiment[data-level=Medium] { --signal: #1d4ed8 }
-[data-theme=light] .experiment[data-level=High] { --signal: #92400e }
-[data-theme=light] .experiment[data-level=Critical] { --signal: #be123c }
+.lab {
+  --Normal: var(--accent);
+  --High: #fbbf24;
+  --Critical: #fb7185;
+  --Medium: #60a5fa;
+  --label: var(--muted);
+  display: grid;
+  grid-template-columns: 55% 45%;
+}
+[data-theme=light] .lab { --High: #a45406; --Critical: #be123c; --Medium: #1d4ed8 }
+.rules {
+  grid-column: 1 / -1;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  border-bottom: 1px solid var(--line);
+}
+.rules::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0 auto 0 0;
+  width: 25%;
+  background: linear-gradient(transparent,var(--tint));
+  border-bottom: 2px solid var(--accent);
+  transform: translateX(calc(100% * var(--rule)));
+  transition: transform .45s cubic-bezier(.22,.8,.25,1);
+}
+.rules button {
+  justify-content: center;
+  min-height: 66px;
+  padding: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.rules svg { transition: transform .35s }
+.rules button:hover svg { transform: translateY(-3px) }
+.rules button[aria-pressed=false]:hover { background: var(--alt); color: var(--text) }
+.rules [aria-pressed=true] { color: var(--accent) }
+.signal-view {
+  padding: 22px;
+  background: radial-gradient(ellipse at bottom,var(--tint),transparent 72%),var(--bg);
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.signal-tools, .signal-key, .signal-key span { display: flex; align-items: center; gap: 8px }
+.signal-tools > span, .signal-key { font: 12px var(--mono); color: var(--muted) }
+.signal-tools > span { color: var(--accent); margin-right: auto; text-transform: uppercase; letter-spacing: .07em }
+.signal-tools button { background: var(--panel); border: 1px solid var(--line); min-height: 40px; padding: 0 12px; border-radius: 9px; font-size: 13px; font-weight: 600 }
+.signal-tools button:hover { border-color: var(--accent) }
+.signal-tools button svg { color: var(--accent) }
+.signal-key { justify-content: space-between }
+.signal-key span:last-child::before { content: ""; width: 23px; border-top: 1px dashed currentColor }
+.signal-plot { position: relative; min-height: 220px; flex: 1 }
+.signal-plot canvas { cursor: crosshair }
+.experiment { padding: clamp(20px,2.4vw,32px); --signal: var(--accent) }
+.experiment[data-level=Medium] { --signal: var(--Medium) }
+.experiment[data-level=High] { --signal: var(--High) }
+.experiment[data-level=Critical] { --signal: var(--Critical) }
 .meter-top, .scale { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px }
-.meter-top label { font-size: 18px; font-weight: 650 }
-#severity { font: 600 13px var(--mono); color: var(--signal); transition: color .22s }
-.meter-value { margin: 12px 0; color: var(--muted) }
-#count { font: 650 34px var(--mono); margin-right: 10px; color: var(--text) }
-.meter { background: var(--line); mask: repeating-linear-gradient(90deg,black 0 9px,transparent 9px 12px) }
-.meter div { height: 30px; transform-origin: left; transform: scaleX(var(--fill)); background: var(--signal); transition: transform .23s ease-out, background .3s }
-#sample { display: block; margin: 6px 0 0; width: 100%; height: 32px; accent-color: var(--signal); cursor: ew-resize }
+.meter-top label { font-size: 17px; font-weight: 650 }
+@media(min-width: 901px) and (max-width: 1050px), (max-width: 480px) {
+  .meter-top { flex-direction: column; align-items: flex-start }
+}
+#severity {
+  font: 600 13px var(--mono);
+  color: var(--signal);
+  background: color-mix(in srgb,var(--signal) 10%,transparent);
+  border-radius: 7px;
+  padding: 7px 10px;
+  transition: color .25s, background .25s;
+}
+.meter-value { margin: 16px 0 4px; color: var(--muted) }
+#count { font: 650 36px var(--mono); margin-right: 10px; color: var(--text) }
+#sample { display: block; margin: 0; width: 100%; height: 34px; accent-color: var(--signal); cursor: ew-resize }
 .scale { color: var(--muted); font: 13px var(--mono) }
-#explanation { margin-top: 20px; min-height: 4.65em }
+#explanation { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); min-height: 8em }
+@media(max-width: 900px) {
+  .lab { grid-template-columns: 1fr }
+  .signal-view { border: 0; border-bottom: 1px solid var(--line) }
+  .signal-plot { min-height: 165px }
+  .rules button { flex-direction: column; font-size: 14px }
+  #explanation { min-height: 0 }
+}
+@media(max-width: 600px) {
+  .rules button { padding: 10px 4px; font-size: 12px; line-height: 1.35; justify-content: start }
+  .rules svg { width: 20px; height: 20px }
+  .signal-view { padding: 14px 12px }
+  .signal-tools { gap: 5px }
+  .signal-tools > span { font-size: 11px; letter-spacing: normal }
+  .signal-tools button { padding: 0 9px; flex-shrink: 0 }
+  .signal-key { font-size: 11px }
+  .signal-key span:last-child::before { width: 12px }
+  .meter-top label { font-size: 15px }
+  .meter-value { margin-top: 8px; font-size: 14px }
+  #count { font-size: 28px }
+  .scale { font-size: 12px }
+}
 
 /* Expandable field guide */
 .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start }
@@ -991,16 +1071,13 @@ nav .brand { flex-shrink: 0 }
   .feature-grid .disclosure button { padding: 18px; gap: 12px }
 }
 @media(max-width: 820px) {
-  .lab, .faq, .feature-grid { grid-template-columns: 1fr }
+  .faq, .feature-grid { grid-template-columns: 1fr }
   .faq { gap: 20px }
-  .rules { grid-template-columns: 1fr 1fr; border-right: 0; border-bottom: 1px solid var(--line); padding: 12px }
-  .rules button { padding: 11px; font-size: 14px }
 }
 @media(max-width: 680px) {
   .learn { padding: 40px 0 }
   .learn h2 { margin-bottom: 20px }
   .faq h2 { margin-bottom: 0 }
-  .meter-top { align-items: flex-start; flex-direction: column }
   .disclosure button { font-size: 16px }
   .feature-grid svg:first-child { width: 34px; height: 34px; padding: 7px }
   .feature-grid .disclosure button { gap: 10px; padding: 16px }

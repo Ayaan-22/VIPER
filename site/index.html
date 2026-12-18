@@ -358,18 +358,28 @@ shasum -a 256 viper*</code></pre>
     <section class="wrap learn" id="architecture">
       <div class="eyebrow">Interactive rule examples</div>
       <h2>Detection architecture</h2>
-      <p>VIPER checks traffic against several detection rules. Pick a rule and move the slider to test the example settings with simulated data.</p>
+      <p>Choose a detector and run a simulated traffic sample, or move the slider to see when VIPER would raise an alert.</p>
       <div class="lab">
         <div class="rules" role="group" aria-label="Detector">
-          <button aria-pressed="true">Port scan</button>
-          <button aria-pressed="false">Packet flood</button>
-          <button aria-pressed="false">Repeated attempts</button>
-          <button aria-pressed="false">Statistical anomaly</button>
+          <button aria-pressed="true"><svg aria-hidden="true"><use href="icons.svg#radio"></use></svg>Port scan</button>
+          <button aria-pressed="false"><svg aria-hidden="true"><use href="icons.svg#activity"></use></svg>Packet flood</button>
+          <button aria-pressed="false"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg>Repeated attempts</button>
+          <button aria-pressed="false"><svg aria-hidden="true"><use href="icons.svg#chart-no-axes-combined"></use></svg>Statistical anomaly</button>
+        </div>
+        <div class="signal-view">
+          <div class="signal-tools">
+            <span>Simulated data</span>
+            <button id="run-signal"><svg aria-hidden="true"><use href="icons.svg#play"></use></svg><span>Run simulation</span></button>
+            <button id="reset-signal" aria-label="Reset simulation" title="Reset simulation"><svg aria-hidden="true"><use href="icons.svg#rotate-ccw"></use></svg></button>
+          </div>
+          <div class="signal-plot">
+            <canvas aria-label="Recent simulated samples, oldest to newest"></canvas>
+          </div>
+          <div class="signal-key"><span>Last 24 samples</span><span>Alert threshold</span></div>
         </div>
         <div class="experiment">
           <div class="meter-top"><label for="sample">Distinct ports</label><span id="severity" role="status"></span></div>
           <div class="meter-value"><b id="count"></b><span id="units"></span></div>
-          <div class="meter" aria-hidden="true"><div></div></div>
           <input id="sample" type="range" min="0" max="30" value="12">
           <div class="scale"><span>0</span><span id="boundary"></span><span id="maximum"></span></div>
           <p id="explanation"></p>

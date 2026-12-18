@@ -510,40 +510,62 @@ shasum -a 256 viper*</code></pre>
       </div>
     </section>
     <section class="wrap learn faq" id="faq">
-      <div>
-        <div class="eyebrow">Setup and operation</div>
+      <div class="eyebrow">Setup and operation</div>
+      <div class="faq-heading">
         <h2>Frequently asked questions</h2>
         <a class="source" href="https://github.com/Ayaan-22/VIPER/blob/main/docs/OPERATIONS.md">Operations guide <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
       </div>
-      <div>
-          <div class="disclosure">
-            <button aria-expanded="false"><span>Can I try VIPER without capturing traffic?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
-            <div class="answer" inert><div><p>Yes. From the extracted bundle, run <code>.\viper.exe --dashboard-demo</code> on Windows or <code>./viper --dashboard-demo</code> on Linux. For the Python package, run <code>viper-dashboard --demo</code>. Open the local address printed in the terminal to explore simulated traffic.</p></div></div>
+      <div class="faq-layout">
+        <div class="faq-search">
+          <svg aria-hidden="true"><use href="icons.svg#search"></use></svg>
+          <input id="faq-query" type="search" aria-label="Search questions and answers" placeholder="Search questions and answers" aria-controls="faq-results" autocomplete="off">
+          <button id="faq-clear" aria-label="Clear search" hidden><svg aria-hidden="true"><use href="icons.svg#x"></use></svg></button>
+        </div>
+        <div class="faq-topics" role="group" aria-label="Filter questions by topic">
+          <button data-topic="all" aria-pressed="true"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg>All topics<span aria-hidden="true"></span></button>
+          <button data-topic="setup" aria-pressed="false"><svg aria-hidden="true"><use href="icons.svg#download"></use></svg>Getting started<span aria-hidden="true"></span></button>
+          <button data-topic="monitor" aria-pressed="false"><svg aria-hidden="true"><use href="icons.svg#activity"></use></svg>Monitoring<span aria-hidden="true"></span></button>
+          <button data-topic="settings" aria-pressed="false"><svg aria-hidden="true"><use href="icons.svg#settings-2"></use></svg>Data & settings<span aria-hidden="true"></span></button>
+        </div>
+        <div id="faq-results">
+          <div class="faq-tools">
+            <span id="faq-count" role="status"></span>
+            <button id="faq-expand">Expand all</button>
           </div>
-          <div class="disclosure">
-            <button aria-expanded="false"><span>Which download should I choose?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
-            <div class="answer" inert><div><p>Choose the standalone ZIP for Windows x64 or the Linux archive for x86_64. Choose Docker for a Compose deployment, or the Python wheel for a virtual environment. <a href="#downloads">Compare requirements</a>.</p></div></div>
+          <div class="faq-empty" hidden>
+            <svg aria-hidden="true"><use href="icons.svg#search"></use></svg>
+            <p>Try another term or search across all topics.</p>
+            <button id="faq-reset">Reset filters</button>
           </div>
-          <div class="disclosure">
-            <button aria-expanded="false"><span>Will VIPER block suspicious connections?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
-            <div class="answer" inert><div><p>VIPER monitors traffic and raises alerts. You decide what action to take through your firewall or other network controls.</p></div></div>
+          <div class="disclosure" data-topic="setup">
+            <button aria-expanded="false" aria-controls="faq-answer-0"><svg aria-hidden="true"><use href="icons.svg#play"></use></svg><span>Can I try VIPER without capturing traffic?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" id="faq-answer-0" inert><div><p>Yes. From the extracted bundle, run <code>.\viper.exe --dashboard-demo</code> on Windows or <code>./viper --dashboard-demo</code> on Linux. For the Python package, run <code>viper-dashboard --demo</code>. Open the local address printed in the terminal to explore simulated traffic.</p></div></div>
           </div>
-          <div class="disclosure">
-            <button aria-expanded="false"><span>Why is my live dashboard quiet?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
-            <div class="answer" inert><div><p>Start the sensor and dashboard in separate terminals using the same configuration and log location. Check the selected interface, capture permissions and packet counters. A sensor sees the traffic available to its interface, which may cover only one host.</p></div></div>
+          <div class="disclosure" data-topic="setup">
+            <button aria-expanded="false" aria-controls="faq-answer-1"><svg aria-hidden="true"><use href="icons.svg#download"></use></svg><span>Which download should I choose?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" id="faq-answer-1" inert><div><p>Choose the standalone ZIP for Windows x64 or the Linux archive for x86_64. Choose Docker for a Compose deployment, or the Python wheel for a virtual environment. <a href="#downloads">Compare requirements</a>.</p></div></div>
           </div>
-          <div class="disclosure">
-            <button aria-expanded="false"><span>Do repeated connections mean a password was guessed?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
-            <div class="answer" inert><div><p>The sensor counts distinct connection attempts to monitored services. Check the destination’s authentication logs to see whether a login succeeded or failed.</p></div></div>
+          <div class="disclosure" data-topic="monitor">
+            <button aria-expanded="false" aria-controls="faq-answer-2"><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg><span>Will VIPER block suspicious connections?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" id="faq-answer-2" inert><div><p>VIPER monitors traffic and raises alerts. You decide what action to take through your firewall or other network controls.</p></div></div>
           </div>
-          <div class="disclosure">
-            <button aria-expanded="false"><span>Where does VIPER store data?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
-            <div class="answer" inert><div><p>The example configuration writes the sensor log to <code>logs/nids.log</code>, packet captures to <code>captures/</code> and reports to <code>reports/</code>. Vision maintains a local SQLite index. Enabling email or webhook delivery sends alerts to the destinations you configure.</p></div></div>
+          <div class="disclosure" data-topic="monitor">
+            <button aria-expanded="false" aria-controls="faq-answer-3"><svg aria-hidden="true"><use href="icons.svg#activity"></use></svg><span>Why is my live dashboard quiet?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" id="faq-answer-3" inert><div><p>Start the sensor and dashboard in separate terminals using the same configuration and log location. Check the selected interface, capture permissions and packet counters. A sensor sees the traffic available to its interface, which may cover only one host.</p></div></div>
           </div>
-          <div class="disclosure">
-            <button aria-expanded="false"><span>How do I adjust detection sensitivity?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
-            <div class="answer" inert><div><p>Edit the thresholds and time windows in <code>config/config.yaml</code>. Validate the file with the dry-run command in the <a href="#downloads">quick start</a>, then restart the sensor. The <a href="#architecture">rule examples</a> show how the defaults behave.</p></div></div>
+          <div class="disclosure" data-topic="monitor">
+            <button aria-expanded="false" aria-controls="faq-answer-4"><svg aria-hidden="true"><use href="icons.svg#inbox"></use></svg><span>Do repeated connections mean a password was guessed?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" id="faq-answer-4" inert><div><p>The sensor counts distinct connection attempts to monitored services. Check the destination’s authentication logs to see whether a login succeeded or failed.</p></div></div>
           </div>
+          <div class="disclosure" data-topic="settings">
+            <button aria-expanded="false" aria-controls="faq-answer-5"><svg aria-hidden="true"><use href="icons.svg#database"></use></svg><span>Where does VIPER store data?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" id="faq-answer-5" inert><div><p>The example configuration writes the sensor log to <code>logs/nids.log</code>, packet captures to <code>captures/</code> and reports to <code>reports/</code>. Vision maintains a local SQLite index. Enabling email or webhook delivery sends alerts to the destinations you configure.</p></div></div>
+          </div>
+          <div class="disclosure" data-topic="settings">
+            <button aria-expanded="false" aria-controls="faq-answer-6"><svg aria-hidden="true"><use href="icons.svg#settings-2"></use></svg><span>How do I adjust detection sensitivity?</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div class="answer" id="faq-answer-6" inert><div><p>Edit the thresholds and time windows in <code>config/config.yaml</code>. Validate the file with the dry-run command in the <a href="#downloads">quick start</a>, then restart the sensor. The <a href="#architecture">rule examples</a> show how the defaults behave.</p></div></div>
+          </div>
+        </div>
       </div>
     </section>
     <dialog aria-label="Expanded dashboard preview">

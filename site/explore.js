@@ -401,11 +401,86 @@
   };
   selectExample(0);
 
-  for (const toggle of document.querySelectorAll(".disclosure button")) {
-    const answer = toggle.nextElementSibling;
-    toggle.onclick = () => {
-      answer.inert = !answer.inert;
-      toggle.setAttribute("aria-expanded", !answer.inert);
+  function expand(toggle, open) {
+    toggle.nextElementSibling.inert = !open;
+    toggle.setAttribute("aria-expanded", open);
+  }
+  for (const toggle of document.querySelectorAll(".feature-card .disclosure button")) {
+    toggle.onclick = () => expand(toggle, toggle.nextElementSibling.inert);
+  }
+
+  const search = document.getElementById("faq-query");
+  const clearSearch = document.getElementById("faq-clear");
+  const expandAll = document.getElementById("faq-expand");
+  const filters = document.querySelectorAll(".faq-topics button");
+  const questions = [...document.querySelectorAll(".faq .disclosure")].map(item => ({
+    item,
+    toggle: item.querySelector("button"),
+    title: item.querySelector("button").textContent.toLowerCase(),
+    text: item.textContent.toLowerCase(),
+    expanded: false,
+  }));
+  let topic = "all";
+  let results = questions;
+
+  function updateExpandLabel() {
+    const allOpen = results.every(({ toggle }) => !toggle.nextElementSibling.inert);
+    expandAll.textContent = allOpen ? "Collapse all" : "Expand all";
+  }
+  function filterQuestions() {
+    const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const matches = questions.filter(({ text }) => terms.every(term => text.includes(term)));
+    for (const button of filters) {
+      const key = button.dataset.topic;
+      button.setAttribute("aria-pressed", key === topic);
+      button.querySelector("span").textContent = key === "all" ? matches.length :
+        matches.filter(({ item }) => item.dataset.topic === key).length;
+    }
+    results = matches.filter(({ item }) => topic === "all" || item.dataset.topic === topic);
+    for (const entry of questions) {
+      entry.item.hidden = !results.includes(entry);
+      // Reveal matches in the answer while preserving manual choices when search clears.
+      const answerMatch = terms.some(term => !entry.title.includes(term));
+      expand(entry.toggle, entry.expanded || (!entry.item.hidden && answerMatch));
+    }
+    document.getElementById("faq-count").textContent = results.length
+      ? results.length + (results.length === 1 ? " question" : " questions")
+      : "No matching questions";
+    document.querySelector(".faq-empty").hidden = results.length > 0;
+    expandAll.hidden = !results.length;
+    clearSearch.hidden = !search.value;
+    updateExpandLabel();
+  }
+  function setExpanded(entry, open) {
+    entry.expanded = open;
+    expand(entry.toggle, open);
+  }
+  for (const entry of questions) {
+    entry.toggle.onclick = () => {
+      setExpanded(entry, entry.toggle.nextElementSibling.inert);
+      updateExpandLabel();
     };
   }
+  expandAll.onclick = () => {
+    const open = results.some(({ toggle }) => toggle.nextElementSibling.inert);
+    results.forEach(entry => setExpanded(entry, open));
+    updateExpandLabel();
+  };
+  for (const button of filters) {
+    button.onclick = () => {
+      topic = button.dataset.topic;
+      filterQuestions();
+    };
+  }
+  search.oninput = filterQuestions;
+  clearSearch.onclick = () => {
+    search.value = "";
+    filterQuestions();
+    search.focus();
+  };
+  document.getElementById("faq-reset").onclick = () => {
+    topic = "all";
+    clearSearch.click();
+  };
+  filterQuestions();
 })();

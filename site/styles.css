@@ -1245,27 +1245,164 @@ nav .brand { flex-shrink: 0 }
 .answer[inert] { grid-template-rows: 0fr; opacity: 0 }
 .answer > div { overflow: hidden }
 .answer p { padding: 0 24px 24px; overflow-wrap: anywhere }
-.faq { display: grid; grid-template-columns: 32% 1fr; gap: 8% }
-.faq h2 { margin-bottom: 0 }
-.faq .disclosure { border-bottom: 1px solid var(--line) }
-.faq button { padding: 21px 0 }
-.faq p { padding: 0 20px 22px 0 }
+.faq-heading, .faq-tools, .faq-search {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.faq-heading { flex-wrap: wrap; margin: 9px 0 28px }
+.faq-heading h2, .faq-heading .source { margin: 0 }
+.faq-layout {
+  display: grid;
+  grid-template-columns: minmax(236px,26%) minmax(0,1fr);
+  column-gap: 5%;
+  align-items: start;
+}
+.faq [hidden] { display: none }
+.faq-search {
+  grid-column: 2;
+  padding: 0 10px 0 17px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--panel);
+  color: var(--muted);
+  transition: border-color .25s, box-shadow .25s, color .25s;
+}
+.faq-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--tint);
+  color: var(--accent);
+}
+.faq-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  height: 54px;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  outline: none;
+  font: inherit;
+  font-size: 16px;
+}
+.faq-search input::placeholder { color: var(--muted); opacity: 1 }
+.faq-search input::-webkit-search-cancel-button { display: none }
+.faq-search:focus-within > svg { animation: search-focus .4s ease-out }
+@keyframes search-focus { 50% { transform: rotate(-18deg) scale(1.18) } }
+#faq-clear { padding: 10px; border-radius: 9px }
+#faq-clear:hover { background: var(--tint) }
+.faq-topics {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  display: grid;
+  gap: 4px;
+}
+.faq-topics button {
+  padding: 14px;
+  min-height: 50px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: 10px;
+  text-align: left;
+}
+.faq-topics button:hover { color: var(--text); background: var(--alt) }
+.faq-topics button[aria-pressed=true] {
+  background: var(--tint);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent);
+}
+.faq-topics button[aria-pressed=true] svg { animation: lift-icon .5s ease-out }
+.faq-topics span {
+  margin-left: auto;
+  background: var(--bg);
+  min-width: 26px;
+  text-align: center;
+  border-radius: 6px;
+  padding: 4px;
+  font: 600 13px var(--mono);
+}
+#faq-results { grid-column: 2 }
+.faq-tools { min-height: 54px; font-size: 14px; color: var(--muted) }
+.faq-tools button, #faq-reset { color: var(--accent); font-weight: 600; min-height: 42px }
+.faq-tools button:hover, #faq-reset:hover { text-decoration: underline }
+.faq .disclosure {
+  margin-bottom: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+  transition: border-color .3s, background .3s;
+  animation: appear .3s ease-out;
+}
+.faq .disclosure:has([aria-expanded=true]) {
+  border-color: color-mix(in srgb,var(--accent) 45%,var(--line));
+  background: linear-gradient(120deg,var(--tint),transparent 80%),var(--panel);
+}
+.faq .disclosure button { padding: 17px 20px; font-size: 16px; border-radius: 12px; gap: 14px }
+.faq .disclosure svg:first-child {
+  padding: 8px;
+  width: 36px;
+  height: 36px;
+  background: var(--alt);
+  border-radius: 10px;
+  color: var(--muted);
+  transition: color .3s, background .3s, transform .3s;
+}
+.faq .disclosure button:hover svg:first-child { color: var(--accent); transform: translateY(-2px) }
+.faq .disclosure [aria-expanded=true] svg:first-child {
+  animation: lift-icon .52s ease-out;
+  background: var(--tint);
+  color: var(--accent);
+}
+.faq .answer { transition: grid-template-rows .4s cubic-bezier(.22,.7,.25,1), opacity .25s }
+.faq .answer p { line-height: 1.7; padding: 0 48px 22px 70px; transition: transform .35s ease-out }
+.faq .answer[inert] p { transform: translateY(-8px) }
+.faq code { display: inline-block; max-width: 100%; font: .92em var(--mono); color: var(--text) }
+.faq-empty {
+  padding: 36px 18px;
+  background: var(--panel);
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  animation: appear .3s ease-out;
+}
+.faq-empty > svg { width: 28px; height: 28px; color: var(--accent); margin-bottom: 8px }
+#faq-reset { margin: 8px auto 0 }
+@media(max-width: 820px) {
+  .faq-layout { display: block }
+  .faq-topics { margin-top: 16px; grid-template-columns: repeat(2,minmax(0,1fr)) }
+  .faq-topics button { padding: 10px; font-size: 14px }
+}
+@media(max-width: 680px) {
+  .faq-heading { margin-bottom: 20px }
+  .faq .faq-heading h2 { margin: 0 }
+  .faq .disclosure button { gap: 10px; font-size: 15px; padding: 14px 12px }
+  .faq .disclosure svg:first-child { width: 30px; height: 30px; padding: 6px }
+  .faq .answer p { padding: 0 16px 18px }
+}
+@media(max-width: 460px) {
+  .faq-topics button { font-size: 13px; padding: 8px 7px; min-height: 44px; gap: 5px }
+  .faq-topics svg { display: none }
+  .faq-search { padding-left: 12px; gap: 8px }
+  .faq-topics span { min-width: 20px; font-size: 12px }
+}
+
 @media (prefers-reduced-motion:no-preference) {
   @supports (animation-timeline:view()) {
     .learn { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 45% }
   }
 }
-@media(max-width: 820px) {
-  .faq { grid-template-columns: 1fr }
-  .faq { gap: 20px }
-}
 @media(max-width: 680px) {
   .learn { padding: 40px 0 }
   .learn h2 { margin-bottom: 20px }
-  .faq h2 { margin-bottom: 0 }
   .disclosure button { font-size: 16px }
   .answer p { padding: 0 16px 18px }
-  .faq p { padding-left: 0 }
 }
 
 footer {

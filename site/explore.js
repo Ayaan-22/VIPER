@@ -122,7 +122,7 @@
     document.querySelectorAll(`
       .section-title, .packages, #verify, .tour > .eyebrow, .tour-heading,
       .views, .preview-stage, .sandbox, .learn > .eyebrow, .learn > h2, .learn > p,
-      .flow-heading, .journey, .lab, .feature-card, .history-heading, .archive,
+      .flow-heading, .journey, .lab, .builder, .feature-card, .history-heading, .archive,
       .faq-heading, .faq-layout, .footer-grid
     `).forEach(element => entrances.observe(element));
   }

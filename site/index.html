@@ -24,6 +24,7 @@
   <script defer src="tour.js"></script>
   <script defer src="topology.js"></script>
   <script defer src="playground.js"></script>
+  <script defer src="builder.js"></script>
   <script defer src="features.js"></script>
 </head>
 <body id="top" data-github-repo="Ayaan-22/VIPER">
@@ -72,6 +73,7 @@
           <a href="#playground"><svg aria-hidden="true"><use href="icons.svg#play"></use></svg>Playground</a>
           <a href="#how"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg>How it works</a>
           <a href="#architecture"><svg aria-hidden="true"><use href="icons.svg#settings-2"></use></svg>Architecture</a>
+          <a href="#config"><svg aria-hidden="true"><use href="icons.svg#settings-2"></use></svg>Config</a>
           <a href="#features"><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg>Features</a>
           <a href="#releases"><svg aria-hidden="true"><use href="icons.svg#tag"></use></svg>Releases</a>
           <a href="#faq"><svg aria-hidden="true"><use href="icons.svg#book-open"></use></svg>FAQs</a>
@@ -562,6 +564,39 @@ shasum -a 256 viper*</code></pre>
       </div>
       <a class="source" href="https://github.com/Ayaan-22/VIPER/blob/main/config/config.example.yaml">View example configuration <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
     </section>
+    <section class="wrap learn" id="config">
+      <div class="eyebrow"><svg aria-hidden="true"><use href="icons.svg#settings-2"></use></svg>Sensor setup</div>
+      <h2>Configuration builder</h2>
+      <p>Tune VIPER for your network. Changes stay in this browser tab. VIPER supplies defaults for settings omitted from the file.</p>
+      <div class="builder">
+        <div class="builder-editor">
+          <div class="builder-tabs" role="group" aria-label="Configuration settings">
+            <button aria-pressed="true"><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg>Detection</button>
+            <button aria-pressed="false"><svg aria-hidden="true"><use href="icons.svg#database"></use></svg>Logging</button>
+            <button aria-pressed="false"><svg aria-hidden="true"><use href="icons.svg#radio"></use></svg>Capture</button>
+          </div>
+          <div id="builder-fields">
+            <div>
+              <label class="builder-field">Detection rule<select id="builder-rule"></select></label>
+              <div id="builder-rules"></div>
+            </div>
+            <div hidden></div>
+            <div hidden></div>
+          </div>
+          <div class="builder-check">
+            <span role="status" id="builder-status"></span>
+            <button id="builder-fix" hidden>Show error</button>
+            <button id="builder-reset"><svg aria-hidden="true"><use href="icons.svg#rotate-ccw"></use></svg>Reset</button>
+          </div>
+        </div>
+        <div class="builder-output">
+          <div class="bar"><span>config.yaml</span><button id="builder-copy"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite">Copy YAML</span></button></div>
+          <pre tabindex="0" aria-label="Live YAML preview"><code id="builder-yaml"></code></pre>
+          <button class="download" id="builder-download"><svg aria-hidden="true"><use href="icons.svg#download"></use></svg>Download config.yaml</button>
+        </div>
+      </div>
+      <p class="builder-help">Save as <code>config/config.yaml</code> in your VIPER folder. Check the interface and storage paths locally, then run <code>viper --config config/config.yaml --dry-run</code> before starting the sensor.</p>
+    </section>
     <section class="wrap learn" id="features">
       <div class="eyebrow">Monitoring and investigation</div>
       <h2>VIPER features</h2>
@@ -801,6 +836,7 @@ shasum -a 256 viper*</code></pre>
           <a href="#playground">VIPER Playground</a>
           <a href="#how">How VIPER works</a>
           <a href="#architecture">Detection architecture</a>
+          <a href="#config">Configuration builder</a>
           <a href="#features">Features</a>
           <a href="#releases">Release history</a>
           <a href="#faq">FAQs</a>

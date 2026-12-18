@@ -119,7 +119,8 @@
     document.querySelectorAll(`
       .section-title, .packages, #verify, .tour > .eyebrow, .tour-heading,
       .views, .preview-stage, .learn > .eyebrow, .learn > h2, .learn > p,
-      .flow-heading, .journey, .lab, .feature-card, .faq-heading, .faq-layout, .footer-grid
+      .flow-heading, .journey, .lab, .feature-card, .history-heading, .archive,
+      .faq-heading, .faq-layout, .footer-grid
     `).forEach(element => entrances.observe(element));
   }
   const last = stages.length - 1;

@@ -821,10 +821,11 @@ nav .brand { flex-shrink: 0 }
 .resources svg { width: 20px; height: 20px }
 .resources a:hover, #theme:hover, #explore:hover { background: var(--tint); color: var(--accent) }
 #current-section, #explore, .quick-download, .section-links svg,
-.resources span, .resources .mobile-releases, .nav-shade { display: none }
+.resources span, .nav-shade { display: none }
 @media(min-width: 1121px) {
   #theme { order: 1 }
   nav .brand small { font-size: 9px }
+  .section-links { gap: clamp(11px,1.15vw,18px) }
 }
 @media(max-width: 1120px) {
   html:has(header.menu-open) { overflow: hidden }
@@ -893,7 +894,6 @@ nav .brand { flex-shrink: 0 }
   .menu-open #sections, .menu-open .nav-shade { visibility: visible; opacity: 1; transform: none }
   .section-links, .resources { display: grid; gap: 3px; height: auto }
   .section-links svg, .resources span { display: block }
-  .resources .mobile-releases { display: flex }
   #sections a {
     width: 100%;
     height: 46px;
@@ -1662,4 +1662,136 @@ footer .brand { gap: 12px }
   .link-group a { min-height: 40px; line-height: 1.4 }
   .footer-base { align-items: flex-start; flex-direction: column; gap: 10px }
   .footer-base p { align-items: flex-start }
+}
+
+/* Release archive */
+.history-heading, .history-tools, .history-message, .release-meta, .release-files h3 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.history-heading, .release-files h3 { justify-content: space-between; flex-wrap: wrap }
+.history-heading { margin: 9px 0 26px }
+.history-heading h2, .history-heading .source { margin: 0 }
+.archive { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden }
+.archive [hidden], .history-message:has(span:empty), .history-tools:has(.versions:empty) { display: none }
+.history-tools { background: var(--bg); padding: 0 20px; border-bottom: 1px solid var(--line) }
+.versions {
+  position: relative;
+  display: flex;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  background: linear-gradient(var(--line),var(--line)) 0 27px / 100% 2px no-repeat;
+}
+.versions button {
+  flex: none;
+  position: relative;
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  min-width: 150px;
+  padding: 45px 18px 16px;
+  color: var(--muted);
+  font: 600 15px var(--mono);
+}
+.versions button::before {
+  content: "";
+  position: absolute;
+  top: 21px;
+  left: 18px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--muted);
+  background: var(--bg);
+  border-radius: 50%;
+  transition: background .3s, box-shadow .4s, transform .3s;
+}
+.versions button:is(:hover,[aria-pressed=true]) { color: var(--accent); background: linear-gradient(transparent,var(--tint)) }
+.versions button:is(:hover,[aria-pressed=true])::before {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 5px var(--tint), 0 0 20px var(--accent);
+  transform: scale(1.1);
+}
+.versions time { font: 13px system-ui; color: var(--muted) }
+.history-message { padding: 22px; color: var(--muted) }
+.history-message button, #older-releases { color: var(--accent); font-weight: 600; font-size: 14px; min-height: 44px }
+#release-view { display: grid; grid-template-columns: 43% 57% }
+.release-summary, .release-files { min-width: 0; padding: clamp(18px,3vw,32px); overflow-wrap: anywhere }
+.release-summary {
+  background: radial-gradient(ellipse at top left,var(--tint),transparent 64%);
+  border-right: 1px solid var(--line);
+}
+.release-meta { flex-wrap: wrap; font: 700 21px var(--mono) }
+.release-meta span { font: 600 12px system-ui; color: var(--accent); background: var(--tint); padding: 4px 10px; border-radius: 12px }
+.download-total { margin: 18px 0 4px; font-weight: 600 }
+.download-total b { font: 700 34px/1.2 var(--mono); margin-right: 5px }
+.release-summary p, .release-notes { font-size: 14px; color: var(--muted) }
+.release-notes { max-height: 270px; overflow: auto; scrollbar-width: thin }
+.release-notes p { white-space: pre-wrap }
+.release-notes a { display: flex; align-items: baseline; gap: 10px; padding: 5px 0 }
+.release-notes code, .release-notes a:hover { color: var(--accent) }
+.release-notes code { flex: none }
+.release-files h3 { margin: 0 0 14px }
+#asset-list { display: grid; gap: 6px }
+#asset-list a {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto auto;
+  align-items: center;
+  padding: 12px 14px;
+  gap: 16px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  font: 13px/1.45 var(--mono);
+  transition: background .25s, border-color .25s;
+}
+#asset-list small { display: block; letter-spacing: normal; font-size: 12px; margin-top: 3px }
+#asset-list b { text-align: right; min-width: 58px }
+#asset-list b::after {
+  content: "";
+  display: block;
+  margin-top: 6px;
+  height: 3px;
+  border-radius: 5px;
+  background: var(--accent);
+  transform-origin: right;
+  transform: scaleX(var(--share));
+}
+#asset-list svg { color: var(--accent); width: 19px; height: 19px; transition: transform .25s }
+#asset-list a:is(:hover,:focus-visible) { border-color: var(--accent); background: var(--tint) }
+#asset-list a:hover svg { transform: translateY(3px) }
+@keyframes grow-line { from { transform: scaleX(0) } }
+@keyframes timeline-sweep {
+  from { transform: translateX(-100%); opacity: 0 }
+  18%, 65% { opacity: 1 }
+  to { transform: translateX(244%); opacity: 0 }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .versions::before {
+    content: "";
+    position: absolute;
+    top: 27px;
+    height: 2px;
+    width: 29%;
+    background: linear-gradient(90deg,transparent,var(--accent));
+    animation: timeline-sweep 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .versions button { animation: enter .45s ease-out backwards }
+  .archive.arriving .versions button::before { animation: select-icon .65s ease-out }
+  #asset-list b::after { animation: grow-line .65s ease-out backwards }
+}
+@media(max-width: 880px) {
+  #release-view { grid-template-columns: 1fr }
+  .release-summary { border-right: 0; border-bottom: 1px solid var(--line) }
+}
+@media(max-width: 560px) {
+  .history-tools { padding: 0 10px }
+  .history-heading h2 { margin: 0 }
+  #asset-list a { gap: 9px; padding: 10px; font-size: 12px }
+  #asset-list b { min-width: 28px }
+  .release-files h3 { font-size: 11px }
+  .history-message { flex-wrap: wrap }
 }

@@ -18,6 +18,7 @@
   </script>
   <link rel="stylesheet" href="styles.css">
   <script defer src="app.js"></script>
+  <script defer src="releases.js"></script>
   <script defer src="terrain.js"></script>
   <script defer src="explore.js"></script>
   <script defer src="tour.js"></script>
@@ -50,13 +51,13 @@
           <a href="#how"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg>How it works</a>
           <a href="#architecture"><svg aria-hidden="true"><use href="icons.svg#settings-2"></use></svg>Architecture</a>
           <a href="#features"><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg>Features</a>
+          <a href="#releases"><svg aria-hidden="true"><use href="icons.svg#tag"></use></svg>Releases</a>
           <a href="#faq"><svg aria-hidden="true"><use href="icons.svg#book-open"></use></svg>FAQs</a>
           <span class="indicator" aria-hidden="true"></span>
         </div>
         <div class="resources">
           <a href="https://github.com/Ayaan-22/VIPER#readme" aria-label="Documentation" title="Documentation"><svg aria-hidden="true"><use href="icons.svg#book-open"></use></svg><span>Documentation</span></a>
           <a href="https://github.com/Ayaan-22/VIPER" aria-label="GitHub" title="GitHub"><svg aria-hidden="true"><use href="icons.svg#github"></use></svg><span>GitHub</span></a>
-          <a href="https://github.com/Ayaan-22/VIPER/releases" class="mobile-releases"><svg aria-hidden="true"><use href="icons.svg#tag"></use></svg> Releases</a>
         </div>
       </div>
     </nav>
@@ -93,7 +94,7 @@
         <h2>Download VIPER</h2>
         <div class="release">
           <span id="release-version">v2.0.0</span>
-          <a href="https://github.com/Ayaan-22/VIPER/releases">All releases <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
+          <a href="#releases">Release history <svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></a>
         </div>
       </div>
       <template id="wizard">
@@ -552,6 +553,37 @@ shasum -a 256 viper*</code></pre>
         </article>
       </div>
     </section>
+    <section class="wrap learn" id="releases" aria-labelledby="history-title">
+      <div class="eyebrow"><svg aria-hidden="true"><use href="icons.svg#tag"></use></svg>Version archive</div>
+      <div class="history-heading">
+        <h2 id="history-title">Release history</h2>
+        <a class="source" href="https://github.com/Ayaan-22/VIPER/releases">GitHub Releases <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
+      </div>
+      <div class="archive">
+        <div class="history-tools">
+          <div class="versions" role="group" aria-label="Choose a release"></div>
+          <button id="older-releases" hidden>Load older</button>
+        </div>
+        <div class="history-message" role="status">
+          <span>Fetching releases from GitHub…</span>
+          <button hidden>Retry</button>
+        </div>
+        <div id="release-view" hidden>
+          <div class="release-summary">
+            <div class="release-meta"><strong id="history-tag"></strong><span id="release-kind"></span></div>
+            <div class="download-total"><b></b> file downloads</div>
+            <p>GitHub counts each download of an attached file, including checksums.</p>
+            <h3>Changelog</h3>
+            <div class="release-notes"></div>
+            <a class="source" id="full-notes">Full release on GitHub <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
+          </div>
+          <div class="release-files">
+            <h3>Release files <span>Downloads</span></h3>
+            <div id="asset-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
     <section class="wrap learn faq" id="faq">
       <div class="eyebrow">Setup and operation</div>
       <div class="faq-heading">
@@ -639,6 +671,7 @@ shasum -a 256 viper*</code></pre>
           <a href="#how">How VIPER works</a>
           <a href="#architecture">Detection architecture</a>
           <a href="#features">Features</a>
+          <a href="#releases">Release history</a>
           <a href="#faq">FAQs</a>
         </div>
         <div class="link-group">

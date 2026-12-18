@@ -10,6 +10,7 @@
   <script defer src="terrain.js"></script>
   <script defer src="explore.js"></script>
   <script defer src="tour.js"></script>
+  <script defer src="features.js"></script>
 </head>
 <body id="top" data-github-repo="Ayaan-22/VIPER">
   <header>
@@ -390,31 +391,122 @@ shasum -a 256 viper*</code></pre>
     <section class="wrap learn" id="features">
       <div class="eyebrow">Monitoring and investigation</div>
       <h2>VIPER features</h2>
+      <p>Try each feature with simulated data. All six demos run in your browser.</p>
       <div class="feature-grid">
-          <div class="disclosure">
-            <button aria-expanded="false"><svg aria-hidden="true"><use href="icons.svg#chart-no-axes-combined"></use></svg><span>Traffic and sensor health<small>Track packet rates and check for processing loss.</small></span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
-            <div class="answer" inert><div><p>Compare packet counts with queue drops and sensor health before interpreting a quiet period. A gap in capture can leave traffic unseen.</p></div></div>
+        <article class="feature-card">
+          <div class="feature-surface">
+            <h3><svg aria-hidden="true"><use href="icons.svg#chart-no-axes-combined"></use></svg>Traffic and sensor health</h3>
+            <p>Track packet rates and check for processing loss.</p>
+            <div class="feature-demo" role="group" aria-label="Traffic and sensor health simulation">
+              <div class="readings"><strong id="packet-rate"></strong><span id="loss"></span></div>
+              <div class="spark" aria-hidden="true"></div>
+              <div class="demo-actions">
+                <button id="feed"><svg aria-hidden="true"><use href="icons.svg#play"></use></svg><span>Run feed</span></button>
+                <button id="burst">Simulate spike</button>
+              </div>
+            </div>
+            <div class="disclosure">
+              <button aria-expanded="false" aria-controls="feature-0" aria-label="How traffic and sensor health work"><span>How it works</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+              <div class="answer" id="feature-0" inert><div><p>This demo assumes a processing capacity of 200 packets per second. Actual capacity varies. Compare packet counts with queue drops before interpreting a quiet period.</p></div></div>
+            </div>
           </div>
-          <div class="disclosure">
-            <button aria-expanded="false"><svg aria-hidden="true"><use href="icons.svg#inbox"></use></svg><span>Alert investigation<small>Review severity, endpoints and event timing.</small></span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
-            <div class="answer" inert><div><p>Use the inbox to choose a detection, open its evidence drawer, then follow nearby events on the timeline to see what else happened.</p></div></div>
+        </article>
+        <article class="feature-card">
+          <div class="feature-surface">
+            <h3><svg aria-hidden="true"><use href="icons.svg#inbox"></use></svg>Alert investigation</h3>
+            <p>Review severity, endpoints and event timing.</p>
+            <div class="feature-demo" role="group" aria-label="Alert investigation simulation">
+              <div class="case" aria-live="polite">
+                <div class="readings"><strong id="event-name"></strong><span id="event-level"></span></div>
+                <code id="endpoints"></code>
+                <span id="evidence"></span>
+              </div>
+              <div class="demo-actions">
+                <button id="older" aria-label="Previous sample alert"><svg aria-hidden="true"><use href="icons.svg#arrow-left"></use></svg></button>
+                <span id="event-index"></span>
+                <button id="newer" aria-label="Next sample alert"><svg aria-hidden="true"><use href="icons.svg#arrow-right"></use></svg></button>
+              </div>
+            </div>
+            <div class="disclosure">
+              <button aria-expanded="false" aria-controls="feature-1" aria-label="How alert investigation works"><span>How it works</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+              <div class="answer" id="feature-1" inert><div><p>Use the inbox to choose a detection, open its evidence drawer, then follow nearby events on the timeline to see what else happened.</p></div></div>
+            </div>
           </div>
-          <div class="disclosure">
-            <button aria-expanded="false"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg><span>Protocol analytics<small>Compare traffic volume with alert counts.</small></span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
-            <div class="answer" inert><div><p>Switch between packet counters and alert distributions. A protocol can account for most packets while producing very few alerts.</p></div></div>
+        </article>
+        <article class="feature-card">
+          <div class="feature-surface">
+            <h3><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg>Protocol analytics</h3>
+            <p>Compare traffic volume with alert counts.</p>
+            <div class="feature-demo" role="group" aria-label="Protocol analytics simulation">
+              <div class="distribution"></div>
+              <div class="demo-actions" role="group" aria-label="Protocol distribution">
+                <button aria-pressed="true">Packets</button>
+                <button aria-pressed="false">Alerts</button>
+              </div>
+            </div>
+            <div class="disclosure">
+              <button aria-expanded="false" aria-controls="feature-2" aria-label="How protocol analytics work"><span>How it works</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+              <div class="answer" id="feature-2" inert><div><p>Switch between packet counters and alert distributions. A protocol can account for most packets while producing very few alerts.</p></div></div>
+            </div>
           </div>
-          <div class="disclosure">
-            <button aria-expanded="false"><svg aria-hidden="true"><use href="icons.svg#database"></use></svg><span>Packet captures<small>Keep rotating PCAP files for later inspection.</small></span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
-            <div class="answer" inert><div><p>The example configuration rotates captures at 50 MB and keeps up to ten files. Download a relevant capture from Vision before it rotates out.</p></div></div>
+        </article>
+        <article class="feature-card">
+          <div class="feature-surface">
+            <h3><svg aria-hidden="true"><use href="icons.svg#database"></use></svg>Packet captures</h3>
+            <p>Keep rotating PCAP files for later inspection.</p>
+            <div class="feature-demo" role="group" aria-label="Packet captures simulation">
+              <div class="readings"><strong id="capture-name"></strong><span id="capacity"></span></div>
+              <div class="slots" aria-hidden="true"></div>
+              <span id="retention" role="status"></span>
+              <div class="demo-actions">
+                <button id="record">Add 10 MB</button>
+                <button id="clear-files" aria-label="Reset packet captures"><svg aria-hidden="true"><use href="icons.svg#rotate-ccw"></use></svg></button>
+              </div>
+            </div>
+            <div class="disclosure">
+              <button aria-expanded="false" aria-controls="feature-3" aria-label="How packet captures work"><span>How it works</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+              <div class="answer" id="feature-3" inert><div><p>The example configuration rotates captures at 50 MB and keeps up to ten files. Download a relevant capture from Vision before it rotates out.</p></div></div>
+            </div>
           </div>
-          <div class="disclosure">
-            <button aria-expanded="false"><svg aria-hidden="true"><use href="icons.svg#bell"></use></svg><span>Alert delivery<small>Route alerts to the console, email or a webhook.</small></span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
-            <div class="answer" inert><div><p>The example configuration enables console alerts. You can enable email and webhooks separately and set a minimum severity for each channel.</p></div></div>
+        </article>
+        <article class="feature-card">
+          <div class="feature-surface">
+            <h3><svg aria-hidden="true"><use href="icons.svg#bell"></use></svg>Alert delivery</h3>
+            <p>Choose a severity to see which enabled channels receive the alert.</p>
+            <div class="feature-demo" role="group" aria-label="Alert delivery simulation">
+              <div class="routes" aria-live="polite">
+                <span>Console</span><span>Webhook</span><span>Email</span>
+              </div>
+              <div class="demo-actions" role="group" aria-label="Sample alert severity">
+                <button aria-pressed="false">Low</button>
+                <button aria-pressed="true">Medium</button>
+                <button aria-pressed="false">High</button>
+              </div>
+            </div>
+            <div class="disclosure">
+              <button aria-expanded="false" aria-controls="feature-4" aria-label="How alert delivery works"><span>How it works</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+              <div class="answer" id="feature-4" inert><div><p>This demo enables all three channels. Console alerts start at Low, webhooks at Medium and email at High. The example configuration enables only the console by default.</p></div></div>
+            </div>
           </div>
-          <div class="disclosure">
-            <button aria-expanded="false"><svg aria-hidden="true"><use href="icons.svg#file-chart-column"></use></svg><span>Reports<small>Review activity beyond the live dashboard.</small></span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
-            <div class="answer" inert><div><p>Generate an HTML report from the dashboard or schedule reports in the sensor configuration. The example interval is five minutes.</p></div></div>
+        </article>
+        <article class="feature-card">
+          <div class="feature-surface">
+            <h3><svg aria-hidden="true"><use href="icons.svg#file-chart-column"></use></svg>Reports</h3>
+            <p>Explore five-minute summaries and save a sample HTML report.</p>
+            <div class="feature-demo" role="group" aria-label="Reports simulation">
+              <div class="readings"><strong id="period"></strong><span>HTML report</span></div>
+              <dl class="totals"></dl>
+              <div class="demo-actions">
+                <button id="interval">Next 5 min</button>
+                <button id="report"><svg aria-hidden="true"><use href="icons.svg#download"></use></svg> Save sample</button>
+              </div>
+            </div>
+            <div class="disclosure">
+              <button aria-expanded="false" aria-controls="feature-5" aria-label="How reports work"><span>How it works</span><svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+              <div class="answer" id="feature-5" inert><div><p>Generate an HTML report from the dashboard or schedule reports in the sensor configuration. The example interval is five minutes.</p></div></div>
+            </div>
           </div>
+        </article>
       </div>
     </section>
     <section class="wrap learn faq" id="faq">

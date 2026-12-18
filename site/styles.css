@@ -1854,3 +1854,154 @@ footer .brand { gap: 12px }
   .release-files h3 { font-size: 11px }
   .history-message { flex-wrap: wrap }
 }
+
+/* VIPER Playground */
+@media(min-width:1121px) and (max-width:1260px) {
+  nav .brand small { display: none }
+  nav .section-links { gap: 10px; font-size: 13px }
+  nav #sections { gap: 12px }
+}
+.sandbox {
+  --warn: #ffbf61;
+  --critical: #ff758b;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  overflow: hidden;
+}
+[data-theme=light] .sandbox { --warn: #984f06; --critical: #c82c46 }
+.sandbox h3, .replay-head, .replay-head > div, .case-actions, .replay-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sandbox h3 { margin: 0 0 16px }
+.sandbox h3 span, #replay-time {
+  font: 600 13px var(--mono);
+  color: var(--accent);
+  text-transform: none;
+  letter-spacing: normal;
+}
+.replay-head { background: var(--alt); padding: 14px 22px }
+.replay-head > div { gap: 8px }
+.replay-head button, .replay-head select, .case-actions button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font: 600 14px system-ui;
+  color: var(--text);
+  min-height: 40px;
+  cursor: pointer;
+}
+.replay-head button:hover, .case-actions button:hover, #case-next:hover { color: var(--accent); background: var(--tint) }
+#replay-play { color: var(--on); background: var(--accent); min-width: 96px; justify-content: center }
+#replay-play:hover { box-shadow: 0 0 16px var(--tint); filter: brightness(1.08) }
+.replay-charts, .replay-review { display: grid; grid-template-columns: 2fr 1fr; border-top: 1px solid var(--line) }
+.replay-review { grid-template-columns: 2fr 3fr }
+.replay-charts > div, .replay-review > div { padding: clamp(18px,2vw,26px); min-width: 0 }
+.replay-mix, .replay-case { border-left: 1px solid var(--line) }
+.replay-charts { background: var(--bg) }
+#case-events { color: var(--accent); font-size: 14px; font-weight: 600; min-height: 36px }
+#case-events svg { transition: transform .3s }
+#case-events[aria-expanded=true] svg { transform: rotate(180deg) }
+#case-sequence { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .32s ease }
+#case-sequence[inert] { grid-template-rows: 0fr }
+#case-sequence ol { overflow: hidden; padding: 0; margin: 0 }
+#case-sequence li { padding: 6px 0; align-items: baseline; font-size: 13px }
+#case-sequence time { color: var(--accent); font: 12px var(--mono) }
+.replay-plot {
+  position: relative;
+  height: 125px;
+  background-image: linear-gradient(var(--alt) 1px, transparent 1px),linear-gradient(90deg,var(--alt) 1px, transparent 1px);
+  background-size: 5% 25%;
+}
+.replay-plot svg { width: 100%; height: 100%; color: var(--accent) }
+.replay-cursor {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  transition: left .2s linear;
+  pointer-events: none;
+}
+.replay-plot button {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  justify-content: center;
+}
+.sandbox .high { --risk: var(--warn) }
+.sandbox .critical { --risk: var(--critical) }
+.replay-plot button::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--risk);
+  border: 2px solid var(--bg);
+  transition: box-shadow .3s, transform .3s;
+}
+.replay-plot button:is(:hover,[aria-pressed=true])::before {
+  box-shadow: 0 0 0 4px color-mix(in srgb,var(--risk) 24%,transparent),0 0 15px var(--risk);
+  transform: scale(1.2);
+}
+#replay-seek { display: block; width: 100%; margin: 4px 0; height: 24px; cursor: pointer; accent-color: var(--accent) }
+.replay-axis { color: var(--muted); font: 12px var(--mono) }
+.replay-mix div { margin-top: 20px; font: 600 13px var(--mono) }
+.replay-mix b { float: right; color: var(--muted) }
+.replay-mix i { display: block; height: 7px; border-radius: 8px; background: var(--alt); margin-top: 9px; overflow: hidden }
+.replay-mix i::before {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(var(--portion));
+  transform-origin: left;
+  transition: transform .23s ease-out;
+}
+.replay-mix div:nth-child(3) i::before { background: #509eef }
+.replay-mix div:nth-child(4) i::before { background: #a887ee }
+#replay-alerts { display: grid; gap: 9px }
+#replay-alerts button {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  padding: 15px;
+  text-align: left;
+  background: var(--bg);
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  gap: 6px;
+  transition: background .26s, border-color .26s;
+}
+#replay-alerts button:is(:hover,[aria-pressed=true]) { background: var(--tint); border-color: var(--accent) }
+#replay-alerts b { font-size: 15px }
+#replay-alerts :is(span,time,em) { font: 13px var(--mono); color: var(--muted) }
+#replay-alerts time, #replay-alerts em { text-align: right }
+#replay-alerts em { color: var(--risk); font-weight: bold }
+.replay-case { background: radial-gradient(ellipse at top right,var(--tint),transparent 68%) }
+#case-name { font-size: 22px; margin: 0; outline: none }
+#case-route { font: 600 14px/1.6 var(--mono); overflow-wrap: anywhere; margin: 6px 0; color: var(--accent) }
+.replay-case p { font-size: 14px; margin: 10px 0 }
+.case-actions { justify-content: flex-start; margin-top: 16px }
+.case-actions [aria-pressed=true] { background: var(--tint); border-color: var(--accent); color: var(--accent) }
+#case-feedback:not(:empty) { background: var(--bg); padding: 12px 15px; border-radius: 8px; color: var(--text); animation: enter .3s ease-out }
+#case-next { font-size: 14px; color: var(--accent); padding: 9px 0 }
+#case-next[hidden] { display: none }
+@media(max-width: 850px) {
+  .replay-review { grid-template-columns: 1fr }
+  .replay-case { border: none; border-top: 1px solid var(--line) }
+}
+@media(max-width: 680px) {
+  .replay-charts { grid-template-columns: 1fr }
+  .replay-mix { border: none; border-top: 1px solid var(--line) }
+  .replay-mix div { margin-top: 12px }
+  .replay-head { padding: 15px }
+  .replay-head > div { width: 100% }
+  .case-actions button { padding: 8px; font-size: 13px }
+}

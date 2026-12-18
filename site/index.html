@@ -22,6 +22,7 @@
   <script defer src="terrain.js"></script>
   <script defer src="explore.js"></script>
   <script defer src="tour.js"></script>
+  <script defer src="playground.js"></script>
   <script defer src="features.js"></script>
 </head>
 <body id="top" data-github-repo="Ayaan-22/VIPER">
@@ -67,6 +68,7 @@
           <a href="#top" aria-current="location"><svg aria-hidden="true"><use href="icons.svg#activity"></use></svg>Overview</a>
           <a href="#downloads"><svg aria-hidden="true"><use href="icons.svg#download"></use></svg>Downloads</a>
           <a href="#vision"><svg aria-hidden="true"><use href="icons.svg#chart-no-axes-combined"></use></svg>Dashboard</a>
+          <a href="#playground"><svg aria-hidden="true"><use href="icons.svg#play"></use></svg>Playground</a>
           <a href="#how"><svg aria-hidden="true"><use href="icons.svg#layers"></use></svg>How it works</a>
           <a href="#architecture"><svg aria-hidden="true"><use href="icons.svg#settings-2"></use></svg>Architecture</a>
           <a href="#features"><svg aria-hidden="true"><use href="icons.svg#shield-check"></use></svg>Features</a>
@@ -354,6 +356,73 @@ shasum -a 256 viper*</code></pre>
             </span>
           </button>
           <p class="preview-error" role="status"></p>
+        </div>
+      </div>
+    </section>
+    <section class="wrap learn" id="playground">
+      <div class="eyebrow"><svg aria-hidden="true"><use href="icons.svg#activity"></use></svg>VIPER Vision / Simulated data</div>
+      <h2>VIPER Playground</h2>
+      <p>Replay one minute of network traffic. Select an alert, review the evidence and decide what needs attention. Everything runs in your browser.</p>
+      <div class="sandbox">
+        <div class="replay-head">
+          <div><b>Traffic replay</b><span id="replay-time"></span></div>
+          <div>
+            <button id="replay-play"><svg aria-hidden="true"><use href="icons.svg#play"></use></svg><span>Play</span></button>
+            <select id="replay-speed" aria-label="Playback speed">
+              <option value="1">1×</option><option value="2">2×</option><option value="4">4×</option>
+            </select>
+            <button id="replay-reset" title="Reset replay and decisions" aria-label="Reset replay and decisions"><svg aria-hidden="true"><use href="icons.svg#rotate-ccw"></use></svg></button>
+          </div>
+        </div>
+        <div class="replay-charts">
+          <div class="replay-traffic">
+            <h3>Packet rate <span id="replay-rate"></span></h3>
+            <div class="replay-plot">
+              <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="replay-fill" x2="0" y2="1">
+                    <stop stop-color="currentColor" stop-opacity=".5"/>
+                    <stop offset="1" stop-color="currentColor" stop-opacity=".02"/>
+                  </linearGradient>
+                  <clipPath id="replay-clip"><rect width="0" height="120"/></clipPath>
+                </defs>
+                <path id="replay-line" fill="none" stroke="currentColor" stroke-width="2" opacity=".4"/>
+                <g clip-path="url(#replay-clip)">
+                  <path id="replay-area" fill="url(#replay-fill)"/>
+                  <use href="#replay-line" opacity="1"/>
+                </g>
+              </svg>
+              <div class="replay-cursor"></div>
+            </div>
+            <input id="replay-seek" type="range" min="0" max="60" value="0" aria-label="Seek traffic replay">
+            <div class="replay-axis"><span>00:00</span><span>00:30</span><span>01:00</span></div>
+          </div>
+          <div class="replay-mix">
+            <h3>Packets by protocol</h3>
+            <div>TCP <b></b><i></i></div>
+            <div>UDP <b></b><i></i></div>
+            <div>ICMP <b></b><i></i></div>
+          </div>
+        </div>
+        <div class="replay-review">
+          <div class="replay-inbox">
+            <h3>Alert inbox <span id="review-count"></span></h3>
+            <div id="replay-alerts" role="group" aria-label="Replay alerts"></div>
+          </div>
+          <div class="replay-case">
+            <h3>Alert evidence <span id="case-time"></span></h3>
+            <h4 id="case-name" tabindex="-1"></h4>
+            <div id="case-route"></div>
+            <p id="case-rule"></p>
+            <p id="case-context"></p>
+            <button id="case-events" aria-expanded="false" aria-controls="case-sequence">Related events <svg aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg></button>
+            <div id="case-sequence" inert><ol></ol></div>
+            <div class="case-actions" role="group" aria-label="Your assessment">
+              <button>Expected activity</button><button>Escalate</button>
+            </div>
+            <p id="case-feedback" role="status"></p>
+            <button id="case-next">Next alert <svg aria-hidden="true"><use href="icons.svg#arrow-right"></use></svg></button>
+          </div>
         </div>
       </div>
     </section>
@@ -687,6 +756,7 @@ shasum -a 256 viper*</code></pre>
           <a href="#top">Overview</a>
           <a href="#downloads">Downloads</a>
           <a href="#vision">Dashboard</a>
+          <a href="#playground">VIPER Playground</a>
           <a href="#how">How VIPER works</a>
           <a href="#architecture">Detection architecture</a>
           <a href="#features">Features</a>

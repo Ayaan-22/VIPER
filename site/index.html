@@ -96,6 +96,24 @@
           <a href="https://github.com/Ayaan-22/VIPER/releases">All releases <svg aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg></a>
         </div>
       </div>
+      <template id="wizard">
+        <div class="guide-head">
+          <h2><svg aria-hidden="true"><use href="icons.svg#terminal"></use></svg>Install VIPER</h2>
+          <button class="guide-mode">All steps</button>
+        </div>
+        <div class="guide-status">
+          <div class="guide-track" aria-hidden="true"><div></div></div>
+          <span role="status"></span>
+        </div>
+        <div class="guide-nav" role="group" aria-label="Installation steps"></div>
+        <div class="guide-body">
+          <p class="guide-tip"></p>
+        </div>
+        <div class="guide-controls">
+          <button class="guide-back"><svg aria-hidden="true"><use href="icons.svg#arrow-left"></use></svg>Back</button>
+          <button class="guide-next"><span></span><svg aria-hidden="true"><use href="icons.svg#arrow-right"></use></svg></button>
+        </div>
+      </template>
       <section class="packages" aria-label="Download options">
         <div class="tabs" role="tablist" aria-label="Platform">
           <button class="tab" role="tab" id="tab-windows" aria-selected="true" aria-controls="panel-windows"><svg aria-hidden="true"><use href="icons.svg#windows"></use></svg><span>Windows<small aria-hidden="true">Standalone · x64</small></span></button>
@@ -235,7 +253,13 @@ docker compose up -d</code></pre>
           <div class="setup">
             <h2><svg aria-hidden="true"><use href="icons.svg#terminal"></use></svg> Quick start</h2>
             <div class="terminal">
-              <div class="bar"><span>Terminal</span><button class="copy-all"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite">Copy all</span></button></div>
+              <div class="bar">
+                <select aria-label="Python command shell" id="python-shell">
+                  <option value="windows">PowerShell</option>
+                  <option value="unix">Bash / Zsh</option>
+                </select>
+                <button class="copy-all"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite">Copy all</span></button>
+              </div>
               <ol class="steps">
                 <li>
                   <div class="step-title">Create a virtual environment<button aria-label="Copy step commands" title="Copy step commands"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite"></span></button></div>
@@ -243,7 +267,8 @@ docker compose up -d</code></pre>
                 </li>
                 <li>
                   <div class="step-title">Activate the environment, then install the wheel<button aria-label="Copy step commands" title="Copy step commands"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite"></span></button></div>
-                  <pre><code>python -m pip install <span id="wheel-filename">viper_nids-2.0.0-py3-none-any.whl</span></code></pre>
+                  <pre><code><span id="activate-venv">.\.venv\Scripts\Activate.ps1</span>
+python -m pip install <span id="wheel-filename">viper_nids-2.0.0-py3-none-any.whl</span></code></pre>
                 </li>
                 <li>
                   <div class="step-title">Preview the dashboard with demo data<button aria-label="Copy step commands" title="Copy step commands"><svg aria-hidden="true"><use href="icons.svg#copy"></use></svg><span aria-live="polite"></span></button></div>

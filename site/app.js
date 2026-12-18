@@ -85,8 +85,147 @@
       }
     };
   });
-  const desktopLinux = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
-  activate(document.getElementById(desktopLinux ? "tab-linux" : "tab-windows"));
+  const agent = navigator.userAgent;
+  const mobile = /Android|iPhone|iPad|iPod|Mobile/.test(agent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const platform = mobile ? "" : /Windows NT/.test(agent) ? "Windows" :
+    /Macintosh/.test(agent) ? "macOS" : /Linux/.test(agent) ? "Linux" : "";
+  const preferred = platform === "macOS" ? "python" : platform.toLowerCase() || "windows";
+  activate(document.getElementById("tab-" + preferred));
+  const hint = document.createElement("p");
+  hint.className = "platform-hint";
+  hint.textContent = platform ? platform + " detected" : "Choose the platform you’ll install on";
+  if (platform === "macOS") hint.textContent += " · Python CLI suggested";
+  if (platform) document.querySelector("#panel-" + preferred + " .info h2").before(hint);
+  else packages.before(hint);
+
+  const shell = document.getElementById("python-shell");
+  shell.value = platform === "Windows" ? "windows" : "unix";
+  function updateShell() {
+    const windows = shell.value === "windows";
+    document.querySelector("#panel-python .steps code").textContent =
+      (windows ? "python" : "python3") + " -m venv .venv";
+    document.getElementById("activate-venv").textContent =
+      windows ? ".\\.venv\\Scripts\\Activate.ps1" : "source .venv/bin/activate";
+  }
+  shell.onchange = updateShell;
+  updateShell();
+
+  const guidance = {
+    "panel-windows": [
+      ["Prepare", "Extract the download, then run these commands in PowerShell inside the extracted folder. Check that validation succeeds."],
+      ["Capture", "Replace Ethernet with your adapter name. Use only an authorized network and leave the sensor running."],
+      ["Dashboard", "Keep the sensor running. Open the local address printed by the dashboard in your browser."],
+    ],
+    "panel-linux": [
+      ["Prepare", "Start in the download directory with a single VIPER Linux archive. Check the validation output before continuing."],
+      ["Capture", "Replace eth0 with your interface name. Capture only authorized traffic and leave the sensor running."],
+      ["Dashboard", "Keep the sensor running. Open the local address printed by the dashboard in your browser."],
+    ],
+    "panel-docker": [
+      ["Configure", "Start in the download directory with a single VIPER Compose archive. Review config/config.yaml before starting services."],
+      ["Start services", "Run in the same shell. Keep the generated key private and save it securely. Check service status with docker compose ps."],
+    ],
+    "panel-python": [
+      ["Prepare", "Choose your shell below. Start in the folder containing the downloaded wheel using Python 3.12 or 3.13."],
+      ["Install", "Use the same terminal. Confirm the virtual environment is active before installing the package."],
+      ["Demo", "Open the local address printed in the terminal. Demo mode uses sample traffic."],
+    ],
+  };
+
+  function setupGuide(panel, terminal, steps) {
+    const instructions = guidance[panel.id];
+    const setup = panel.querySelector(".setup");
+    setup.querySelector("h2").replaceWith(document.getElementById("wizard").content.cloneNode(true));
+    const body = setup.querySelector(".guide-body");
+    body.prepend(terminal);
+    const nav = setup.querySelector(".guide-nav");
+    const status = setup.querySelector(".guide-status");
+    const tip = setup.querySelector(".guide-tip");
+    const mode = setup.querySelector(".guide-mode");
+    const back = setup.querySelector(".guide-back");
+    const next = setup.querySelector(".guide-next");
+    const done = new Set();
+    let current = 0;
+    let all = false;
+
+    const checks = [...panel.querySelectorAll(".info li")].map(item => {
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      const label = document.createElement("label");
+      item.querySelector("svg").replaceWith(label);
+      label.append(check, item.querySelector("span"));
+      return check;
+    });
+    const count = document.createElement("span");
+    panel.querySelector(".info h3").append(count);
+    function countChecks() {
+      count.textContent = checks.filter(check => check.checked).length + " / " + checks.length;
+    }
+    checks.forEach(check => check.onchange = countChecks);
+    countChecks();
+
+    const buttons = steps.map((step, i) => {
+      const button = document.createElement("button");
+      button.append(document.createElement("b"), instructions[i][0]);
+      button.onclick = () => show(i);
+      nav.append(button);
+      return button;
+    });
+
+    let transition;
+    function show(index, animate = !reduced.matches) {
+      const height = body.offsetHeight;
+      transition?.cancel();
+      const complete = index === steps.length;
+      const offset = index < current ? -10 : 10;
+      current = index;
+      setup.classList.toggle("overview", all);
+      mode.textContent = all ? "Guided setup" : "All steps";
+      const copy = terminal.querySelector(".copy-all");
+      copy.dataset.copyLabel = all ? "Copy all" : "Copy";
+      copy.querySelector("span").textContent = copy.dataset.copyLabel;
+      copy.querySelector("use").setAttribute("href", "icons.svg#copy");
+      status.querySelector("span").textContent = done.size + " of " + steps.length + " done";
+      status.querySelector(".guide-track div").style.transform = "scaleX(" + done.size / steps.length + ")";
+      buttons.forEach((button, i) => {
+        steps[i].hidden = !all && i !== current;
+        button.setAttribute("aria-current", i === current ? "step" : "false");
+        button.classList.toggle("done", done.has(i));
+        button.firstChild.textContent = done.has(i) ? "✓" : i + 1;
+        button.setAttribute("aria-label", "Step " + (i + 1) + ", " + instructions[i][0] + (done.has(i) ? ", completed" : ""));
+      });
+      terminal.hidden = !all && complete;
+      tip.classList.toggle("finished", complete);
+      tip.textContent = complete ? "Walkthrough complete. Check your terminal for errors and confirm the dashboard opens." : instructions[current][1];
+      back.disabled = current === 0;
+      next.querySelector("span").textContent = complete ? "Start over" : done.has(current) ? "Continue" :
+        done.size === steps.length - 1 ? "Finish guide" : "Mark done";
+      next.querySelector("use").setAttribute("href", "icons.svg#" + (complete ? "rotate-ccw" : "arrow-right"));
+      if (animate) transition = body.animate([
+        { height: height + "px", opacity: .5, transform: "translateX(" + offset + "px)" },
+        { height: body.offsetHeight + "px", opacity: 1, transform: "none" },
+      ], { duration: 310, easing: "ease-out" });
+    }
+    back.onclick = () => show(current - 1);
+    next.onclick = () => {
+      if (current === steps.length) {
+        done.clear();
+        checks.forEach(check => check.checked = false);
+        countChecks();
+        show(0);
+        return;
+      }
+      done.add(current);
+      const remaining = steps.findIndex((_, i) => !done.has(i));
+      show(remaining === -1 ? steps.length : remaining);
+    };
+    mode.onclick = () => {
+      all = !all;
+      show(current);
+    };
+    show(0, false);
+  }
 
   function bindCopy(button, getText) {
     const label = button.querySelector("span");
@@ -116,22 +255,27 @@
       }
       clearTimeout(timer);
       timer = setTimeout(() => {
-        label.textContent = initial;
+        label.textContent = button.dataset.copyLabel || initial;
         icon.setAttribute("href", "icons.svg#copy");
       }, 1800);
     };
   }
   for (const terminal of document.querySelectorAll(".terminal")) {
     const steps = [...terminal.querySelectorAll(".steps li")];
+    setupGuide(terminal.closest(".panel"), terminal, steps);
     for (const [i, step] of steps.entries()) {
       const button = step.querySelector("button");
       button.setAttribute("aria-label", "Copy commands for step " + (i + 1));
       bindCopy(button, () => step.querySelector("code").textContent);
     }
-    bindCopy(terminal.querySelector(".copy-all"), () => steps.map(step => {
-      const title = step.querySelector(".step-title").firstChild.textContent;
-      return "# " + title + "\n" + step.querySelector("code").textContent;
-    }).join("\n\n"));
+    bindCopy(terminal.querySelector(".copy-all"), () => {
+      const active = steps.filter(step => !step.hidden);
+      if (active.length === 1) return active[0].querySelector("code").textContent;
+      return steps.map(step => {
+        const title = step.querySelector(".step-title").firstChild.textContent;
+        return "# " + title + "\n" + step.querySelector("code").textContent;
+      }).join("\n\n");
+    });
   }
   bindCopy(digest.querySelector("button"), () => digest.querySelector("code").textContent);
 

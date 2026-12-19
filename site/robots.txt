@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ayaan-22.github.io/VIPER/sitemap.xml

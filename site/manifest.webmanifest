@@ -1,0 +1,1 @@
+{"name":"VIPER Vision","short_name":"VIPER","description":"Downloads and guides for the VIPER network intrusion detection system.","start_url":"/VIPER/","scope":"/VIPER/","display":"standalone","background_color":"#0b1118","theme_color":"#0b1118","icons":[{"src":"viper.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]}
